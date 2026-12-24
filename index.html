@@ -101,6 +101,59 @@
 </div>
 
 <main>
+  <!-- Panel mode di atas (full width) -->
+  <div class="panel" id="panel-metadata" style="grid-column:1 / -1;display:none;">
+    <h2>Metadata CSV</h2>
+    <label>Judul</label><input type="text" id="metaTitle" value="Abstract Motion Background">
+    <label>Deskripsi</label><textarea id="metaDesc">Seamless loop abstract motion background, 4K.</textarea>
+    <label>Keywords (pisah koma)</label><textarea id="metaKeywords">abstract, background, motion, loop, seamless, 4k, corporate, green screen</textarea>
+    <button id="btnDownloadCSV" class="secondary">Download CSV (Adobe Stock)</button>
+    <button id="btnDownloadCSV2" class="secondary">Download CSV (Shutterstock)</button>
+    <button id="btnDownloadCSV3" class="secondary">Download CSV (6 Platform)</button>
+    <div class="platforms">
+      <span>Adobe Stock</span><span>Shutterstock</span><span>Freepik</span><span>123RF</span><span>Vecteezy</span><span>Pond5</span>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-preset" style="grid-column:1 / -1;display:none;">
+    <h2>Preset &amp; History</h2>
+    <button id="btnSavePreset" class="secondary">Simpan Preset ke JSON</button>
+    <input type="file" id="importPreset" accept=".json" style="margin-top:8px;">
+    <h2 style="margin-top:16px;">History 30 Project</h2>
+    <div class="batch-list" id="historyList"></div>
+    <button id="btnClearHistory" class="danger">Hapus Semua History</button>
+  </div>
+
+  <div class="panel" id="panel-brief" style="grid-column:1 / -1;display:none;">
+    <h2>AI Brief Lite (Offline)</h2>
+    <label>Brief / Ide Animasi</label>
+    <textarea id="briefInput" placeholder="Contoh: skincare minimal hijau lambat 9:16 6 detik"></textarea>
+    <label>Preset Brief Instan</label>
+    <select id="briefPreset">
+      <option value="">-- pilih --</option>
+      <option value="skincare">Skincare Editorial</option>
+      <option value="cyber">Cyber Security</option>
+      <option value="product">Product Launch</option>
+      <option value="newyear">New Year 2027</option>
+    </select>
+    <button id="btnGenerateBrief" class="primary">Generate Preset dari Brief</button>
+    <div class="status" id="briefStatus"></div>
+  </div>
+
+  <div class="panel" id="panel-help" style="grid-column:1 / -1;display:none;">
+    <h2>Bantuan</h2>
+    <div class="help-text">
+      <p><b>Motion:</b> pilih template &amp; warna, atur output, klik <code>Preview</code> lalu <code>Render &amp; Download WebM</code>.</p>
+      <p><b>Batch:</b> tambah kombinasi, klik <code>Mulai Generate</code>. Bisa Pause/Resume/Stop.</p>
+      <p><b>Metadata:</b> isi judul/deskripsi/keyword, unduh CSV 2 platform atau 6 platform.</p>
+      <p><b>Preset:</b> simpan/muat JSON + history 30 project terakhir.</p>
+      <p><b>AI Brief Lite:</b> ketik ide atau pilih preset brief, aplikasi otomatis mengatur template/warna/speed/ratio/durasi.</p>
+      <p><b>Modern Pack:</b> 12 template baru yang lebih modern (UI, data, network, gradient, glass, dll).</p>
+      <p><b>Catatan:</b> WebM transparan tergantung browser. 4K/60fps disarankan di laptop. Mode hybrid: online ambil versi terbaru, offline tetap jalan.</p>
+    </div>
+  </div>
+
+  <!-- Konten utama 2 kolom -->
   <div class="col">
     <div class="panel" id="panel-motion-left">
       <h2>Template &amp; Warna</h2>
@@ -239,57 +292,6 @@
     </div>
   </div>
 </main>
-
-<div class="panel" id="panel-metadata" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
-  <h2>Metadata CSV</h2>
-  <label>Judul</label><input type="text" id="metaTitle" value="Abstract Motion Background">
-  <label>Deskripsi</label><textarea id="metaDesc">Seamless loop abstract motion background, 4K.</textarea>
-  <label>Keywords (pisah koma)</label><textarea id="metaKeywords">abstract, background, motion, loop, seamless, 4k, corporate, green screen</textarea>
-  <button id="btnDownloadCSV" class="secondary">Download CSV (Adobe Stock)</button>
-  <button id="btnDownloadCSV2" class="secondary">Download CSV (Shutterstock)</button>
-  <button id="btnDownloadCSV3" class="secondary">Download CSV (6 Platform)</button>
-  <div class="platforms">
-    <span>Adobe Stock</span><span>Shutterstock</span><span>Freepik</span><span>123RF</span><span>Vecteezy</span><span>Pond5</span>
-  </div>
-</div>
-
-<div class="panel" id="panel-preset" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
-  <h2>Preset &amp; History</h2>
-  <button id="btnSavePreset" class="secondary">Simpan Preset ke JSON</button>
-  <input type="file" id="importPreset" accept=".json" style="margin-top:8px;">
-  <h2 style="margin-top:16px;">History 30 Project</h2>
-  <div class="batch-list" id="historyList"></div>
-  <button id="btnClearHistory" class="danger">Hapus Semua History</button>
-</div>
-
-<div class="panel" id="panel-brief" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
-  <h2>AI Brief Lite (Offline)</h2>
-  <label>Brief / Ide Animasi</label>
-  <textarea id="briefInput" placeholder="Contoh: skincare minimal hijau lambat 9:16 6 detik"></textarea>
-  <label>Preset Brief Instan</label>
-  <select id="briefPreset">
-    <option value="">-- pilih --</option>
-    <option value="skincare">Skincare Editorial</option>
-    <option value="cyber">Cyber Security</option>
-    <option value="product">Product Launch</option>
-    <option value="newyear">New Year 2027</option>
-  </select>
-  <button id="btnGenerateBrief" class="primary">Generate Preset dari Brief</button>
-  <div class="status" id="briefStatus"></div>
-</div>
-
-<div class="panel" id="panel-help" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
-  <h2>Bantuan</h2>
-  <div class="help-text">
-    <p><b>Motion:</b> pilih template &amp; warna, atur output, klik <code>Preview</code> lalu <code>Render &amp; Download WebM</code>.</p>
-    <p><b>Batch:</b> tambah kombinasi, klik <code>Mulai Generate</code>. Bisa Pause/Resume/Stop.</p>
-    <p><b>Metadata:</b> isi judul/deskripsi/keyword, unduh CSV 2 platform atau 6 platform.</p>
-    <p><b>Preset:</b> simpan/muat JSON + history 30 project terakhir.</p>
-    <p><b>AI Brief Lite:</b> ketik ide atau pilih preset brief, aplikasi otomatis mengatur template/warna/speed/ratio/durasi.</p>
-    <p><b>Modern Pack:</b> 12 template baru yang lebih modern (UI, data, network, gradient, glass, dll).</p>
-    <p><b>Catatan:</b> WebM transparan tergantung browser. 4K/60fps disarankan di laptop. Mode hybrid: online ambil versi terbaru, offline tetap jalan.</p>
-  </div>
-</div>
 
 <div class="render-overlay" id="renderOverlay">
   <div class="render-box">
@@ -775,4 +777,4 @@ if('serviceWorker' in navigator){
 }
 </script>
 </body>
-</html> 
+</html>
