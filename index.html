@@ -3,250 +3,379 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>El-Kirom Community - Motion Studio v1.1</title>
+<title>El-Kirom Community - Motion Studio v1.3</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b3d2e">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="icon-192.png">
 <style>
   * { box-sizing: border-box; }
   body {
     margin: 0; font-family: system-ui, -apple-system, sans-serif;
-    background: #0b3d2e; color: #f8f9fa;
+    background: #0b1020; color: #e6edf7;
     display: flex; flex-direction: column; min-height: 100vh;
   }
   header {
-    padding: 12px 16px; background: #0f5132;
+    padding: 12px 16px; background: #10172a;
     display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid #1f7a5a;
+    border-bottom: 1px solid #1e2a44;
+    position: sticky; top: 0; z-index: 20;
   }
-  header h1 { font-size: 16px; margin: 0; color: #ffd60a; }
-  header span { font-size: 12px; color: #a7d7c5; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand svg { width: 34px; height: 34px; }
+  header h1 { font-size: 15px; margin: 0; color: #6ea8ff; letter-spacing: 0.5px; }
+  header span { font-size: 11px; color: #7f8fa6; display: block; }
+
+  .mode-tabs {
+    display: flex; gap: 8px; padding: 10px 16px; background: #0e1526;
+    border-bottom: 1px solid #1e2a44; overflow-x: auto;
+  }
+  .mode-tabs button {
+    flex: 0 0 auto; padding: 8px 14px; border-radius: 20px;
+    border: 1px solid #1e2a44; background: #10172a; color: #9fb0c8;
+    font-size: 12px; cursor: pointer;
+  }
+  .mode-tabs button.active {
+    background: #2f6bff; color: #fff; border-color: #2f6bff;
+  }
+
   main {
-    flex: 1; display: flex; flex-direction: column;
-    padding: 12px; gap: 12px; max-width: 900px; margin: 0 auto; width: 100%;
+    flex: 1; display: grid; grid-template-columns: 1fr; gap: 12px;
+    padding: 12px; max-width: 1300px; margin: 0 auto; width: 100%;
   }
+  @media (min-width: 900px) {
+    main { grid-template-columns: 360px 1fr; }
+  }
+
+  .col { display: flex; flex-direction: column; gap: 12px; }
+
   .panel {
-    background: #12503c; border: 1px solid #1f7a5a;
-    border-radius: 10px; padding: 12px;
+    background: #111a2e; border: 1px solid #1e2a44;
+    border-radius: 12px; padding: 12px;
   }
   .panel h2 {
-    font-size: 13px; margin: 0 0 10px; color: #ffd60a;
-    text-transform: uppercase; letter-spacing: 0.5px;
+    font-size: 12px; margin: 0 0 10px; color: #6ea8ff;
+    text-transform: uppercase; letter-spacing: 1px;
   }
+
   label {
-    display: block; font-size: 12px; color: #a7d7c5; margin: 8px 0 4px;
+    display: block; font-size: 11px; color: #8da0ba; margin: 8px 0 4px;
   }
   select, input[type="range"], input[type="number"], input[type="text"], textarea {
     width: 100%; padding: 8px; border-radius: 6px;
-    border: 1px solid #1f7a5a; background: #0b3d2e; color: #f8f9fa;
+    border: 1px solid #24314d; background: #0b1020; color: #e6edf7;
     font-size: 13px;
   }
-  textarea { resize: vertical; min-height: 60px; }
+  textarea { resize: vertical; min-height: 56px; }
   input[type="color"] {
-    width: 100%; height: 36px; border: none; border-radius: 6px;
+    width: 100%; height: 34px; border: none; border-radius: 6px;
     background: transparent; cursor: pointer;
   }
   .row { display: flex; gap: 8px; }
   .row > div { flex: 1; }
+
+  .dropzone {
+    border: 1.5px dashed #2f6bff; border-radius: 12px;
+    background: #0d1424; padding: 28px 16px; text-align: center;
+    color: #b7c6dd; font-size: 13px;
+  }
+  .dropzone strong { color: #6ea8ff; }
+  .dropzone .btn-tambah {
+    display: inline-block; margin-top: 10px; padding: 10px 18px;
+    background: #2f6bff; color: #fff; border-radius: 8px; cursor: pointer;
+    font-weight: 600; font-size: 13px;
+  }
+
   canvas {
-    width: 100%; height: auto; border-radius: 8px;
-    background: #06251c; border: 1px solid #1f7a5a; display: block;
-  }
-  button {
-    width: 100%; padding: 12px; border: none; border-radius: 8px;
-    font-size: 14px; font-weight: 600; cursor: pointer;
-    background: #ffd60a; color: #0b3d2e; margin-top: 10px;
-  }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  button.secondary {
-    background: transparent; color: #ffd60a; border: 1px solid #ffd60a;
-  }
-  button.danger {
-    background: #ff6b6b; color: #0b3d2e;
+    width: 100%; height: auto; border-radius: 10px;
+    background: #050914; border: 1px solid #1e2a44; display: block;
   }
   .status {
-    font-size: 12px; color: #a7d7c5; margin-top: 8px; min-height: 16px;
+    font-size: 12px; color: #8da0ba; margin-top: 8px; min-height: 16px;
   }
   .status.ok { color: #22c55e; }
-  .status.err { color: #ff6b6b; }
+  .status.err { color: #ef4444; }
+
+  button.primary {
+    width: 100%; padding: 12px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(90deg, #2f6bff, #4f8cff);
+    color: #fff; margin-top: 10px;
+  }
+  button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.secondary {
+    width: 100%; padding: 10px; border-radius: 8px;
+    background: transparent; color: #6ea8ff;
+    border: 1px solid #2f6bff; font-size: 13px; cursor: pointer;
+    margin-top: 8px;
+  }
+  button.danger {
+    width: 100%; padding: 10px; border-radius: 8px;
+    background: #ef4444; color: #fff; border: none;
+    font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px;
+  }
+  button.warn {
+    width: 100%; padding: 10px; border-radius: 8px;
+    background: #f59e0b; color: #0b1020; border: none;
+    font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px;
+  }
+
+  .batch-controls {
+    display: flex; gap: 8px; margin-top: 10px;
+  }
+  .batch-controls button { flex: 1; margin-top: 0; }
+
   .batch-list {
-    max-height: 160px; overflow-y: auto; border: 1px solid #1f7a5a;
-    border-radius: 6px; padding: 6px; margin-top: 8px; background: #0b3d2e;
+    max-height: 150px; overflow-y: auto; border: 1px solid #24314d;
+    border-radius: 8px; padding: 6px; margin-top: 8px; background: #0b1020;
   }
   .batch-item {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 12px; padding: 6px 4px; border-bottom: 1px solid #1f7a5a;
+    font-size: 12px; padding: 6px 4px; border-bottom: 1px solid #1e2a44;
   }
   .batch-item:last-child { border-bottom: none; }
   .batch-item button {
-    width: auto; padding: 2px 8px; margin: 0; font-size: 12px;
-    background: #ff6b6b; color: #0b3d2e;
+    width: auto; padding: 2px 8px; margin: 0; font-size: 11px;
+    background: #ef4444; color: #fff; border-radius: 4px; border: none;
   }
+
   .progress {
-    width: 100%; height: 8px; background: #0b3d2e;
+    width: 100%; height: 8px; background: #0b1020;
     border-radius: 4px; margin-top: 8px; overflow: hidden;
+    border: 1px solid #24314d;
   }
   .progress > div {
-    height: 100%; width: 0%; background: #ffd60a; transition: width 0.2s;
+    height: 100%; width: 0%; background: linear-gradient(90deg, #2f6bff, #22c55e);
+    transition: width 0.2s;
   }
-  .checkbox-row {
-    display: flex; align-items: center; gap: 8px; margin-top: 8px;
+
+  .dash {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px;
   }
-  .checkbox-row input { width: auto; }
-  .checkbox-row label { margin: 0; }
+  .dash-card {
+    background: #0b1020; border: 1px solid #24314d;
+    border-radius: 8px; padding: 8px; text-align: center;
+  }
+  .dash-card .label { font-size: 10px; color: #7f8fa6; }
+  .dash-card .val { font-size: 18px; font-weight: 700; margin-top: 4px; }
+  .val.blue { color: #6ea8ff; }
+  .val.green { color: #22c55e; }
+  .val.red { color: #ef4444; }
+  .val.yellow { color: #f59e0b; }
+
+  .log {
+    background: #050914; border: 1px solid #24314d; border-radius: 8px;
+    padding: 8px; font-family: monospace; font-size: 11px;
+    color: #8da0ba; max-height: 120px; overflow-y: auto; margin-top: 8px;
+  }
+  .platforms {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+  }
+  .platforms span {
+    font-size: 11px; padding: 4px 8px; border-radius: 12px;
+    background: #0b1020; border: 1px solid #24314d; color: #8da0ba;
+  }
+  .help-text {
+    font-size: 12px; color: #9fb0c8; line-height: 1.55;
+  }
+  .help-text code {
+    background: #0b1020; padding: 2px 6px; border-radius: 4px; color: #6ea8ff;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%);
+    background: #10172a; color: #e6edf7; border: 1px solid #2f6bff;
+    padding: 10px 16px; border-radius: 20px; font-size: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    opacity: 0; transition: opacity 0.3s; z-index: 999; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
+
 <header>
-  <div>
-    <h1>EL-KIROM COMMUNITY</h1>
-    <span>Motion Studio v1.1</span>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="28" fill="#0b1020" stroke="#2f6bff" stroke-width="4"/>
+      <text x="32" y="42" text-anchor="middle" font-size="26" font-weight="bold" fill="#6ea8ff">EK</text>
+    </svg>
+    <div>
+      <h1>EL-KIROM COMMUNITY</h1>
+      <span>Motion Studio v1.3 — Pro Dark UI</span>
+    </div>
   </div>
 </header>
+
+<div class="mode-tabs">
+  <button data-mode="motion" class="active">Motion</button>
+  <button data-mode="batch">Batch</button>
+  <button data-mode="metadata">Metadata</button>
+  <button data-mode="preset">Preset</button>
+  <button data-mode="help">Bantuan</button>
+</div>
+
 <main>
-  <div class="panel">
-    <h2>1. Template & Warna</h2>
-    <label>Preset Gaya</label>
-    <select id="stylePreset">
-      <option value="custom">Custom</option>
-      <option value="minimal">Minimal</option>
-      <option value="bold">Bold</option>
-      <option value="neon">Neon</option>
-      <option value="corporate">Corporate</option>
-      <option value="greenscreen">Green Screen</option>
-      <option value="dark">Dark Elegant</option>
-    </select>
+  <!-- LEFT COLUMN -->
+  <div class="col">
+    <div class="panel" id="panel-motion-left">
+      <h2>Template &amp; Warna</h2>
+      <label>Preset Gaya</label>
+      <select id="stylePreset">
+        <option value="custom">Custom</option>
+        <option value="minimal">Minimal</option>
+        <option value="bold">Bold</option>
+        <option value="neon">Neon</option>
+        <option value="corporate">Corporate</option>
+        <option value="greenscreen">Green Screen</option>
+        <option value="dark">Dark Elegant</option>
+      </select>
+      <label>Template</label>
+      <select id="template">
+        <optgroup label="Geometri">
+          <option value="isogrid">Isometric Grid</option>
+          <option value="cube">Cube Tumble</option>
+          <option value="diamond">Diamond Lattice</option>
+          <option value="triangle">Triangle Mosaic</option>
+          <option value="square">Square Spiral</option>
+          <option value="hexwave">Hexagon Wave</option>
+        </optgroup>
+        <optgroup label="Garis & Gelombang">
+          <option value="wavebar">Wave Bar</option>
+          <option value="stripes">Diagonal Stripes</option>
+          <option value="sine">Sine Lines</option>
+          <option value="radialburst">Radial Burst</option>
+          <option value="zigzag">Zigzag Flow</option>
+          <option value="ribbon">Ribbon Wave</option>
+        </optgroup>
+        <optgroup label="Titik & Partikel">
+          <option value="orbit">Orbit Nodes</option>
+          <option value="dotmatrix">Dot Matrix</option>
+          <option value="spiraldots">Spiral Dots</option>
+          <option value="starfield">Starfield</option>
+          <option value="vortex">Vortex Dots</option>
+        </optgroup>
+        <optgroup label="Abstrak & Bentuk">
+          <option value="polystar">Polystar Berputar</option>
+          <option value="rings">Rings Trim</option>
+          <option value="gradpulse">Gradient Pulse</option>
+          <option value="concpulse">Concentric Pulse</option>
+        </optgroup>
+      </select>
 
-    <select id="template">
-      <optgroup label="Geometri">
-        <option value="isogrid">Isometric Grid</option>
-        <option value="cube">Cube Tumble</option>
-        <option value="diamond">Diamond Lattice</option>
-        <option value="triangle">Triangle Mosaic</option>
-        <option value="square">Square Spiral</option>
-        <option value="hexwave">Hexagon Wave</option>
-      </optgroup>
-      <optgroup label="Garis & Gelombang">
-        <option value="wavebar">Wave Bar</option>
-        <option value="stripes">Diagonal Stripes</option>
-        <option value="sine">Sine Lines</option>
-        <option value="radialburst">Radial Burst</option>
-        <option value="zigzag">Zigzag Flow</option>
-        <option value="ribbon">Ribbon Wave</option>
-      </optgroup>
-      <optgroup label="Titik & Partikel">
-        <option value="orbit">Orbit Nodes</option>
-        <option value="dotmatrix">Dot Matrix</option>
-        <option value="spiraldots">Spiral Dots</option>
-        <option value="starfield">Starfield</option>
-        <option value="vortex">Vortex Dots</option>
-      </optgroup>
-      <optgroup label="Abstrak & Bentuk">
-        <option value="polystar">Polystar Berputar</option>
-        <option value="rings">Rings Trim</option>
-        <option value="gradpulse">Gradient Pulse</option>
-        <option value="concpulse">Concentric Pulse</option>
-      </optgroup>
-    </select>
+      <div class="row">
+        <div><label>Utama</label><input type="color" id="color1" value="#ffd60a"></div>
+        <div><label>Aksen</label><input type="color" id="color2" value="#22c55e"></div>
+        <div><label>Latar</label><input type="color" id="bgcolor" value="#0b3d2e"></div>
+      </div>
 
-    <div class="row">
-      <div>
-        <label>Warna Utama</label>
-        <input type="color" id="color1" value="#ffd60a">
+      <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+        <input type="checkbox" id="transparentBg" style="width:auto;">
+        <label for="transparentBg" style="margin:0;font-size:11px;">Background transparan (WebM alpha)</label>
       </div>
-      <div>
-        <label>Warna Aksen</label>
-        <input type="color" id="color2" value="#22c55e">
-      </div>
-      <div>
-        <label>Warna Latar</label>
-        <input type="color" id="bgcolor" value="#0b3d2e">
-      </div>
+
+      <label>Kecepatan (<span id="speedVal">1.0</span>x)</label>
+      <input type="range" id="speed" min="0.2" max="3" step="0.1" value="1">
+      <label>Kepadatan (<span id="densityVal">50</span>%)</label>
+      <input type="range" id="density" min="20" max="100" step="5" value="50">
+      <label>Skala (<span id="scaleVal">100</span>%)</label>
+      <input type="range" id="scale" min="50" max="150" step="5" value="100">
+      <button id="btnRandom" class="secondary">Acak Warna &amp; Template</button>
     </div>
 
-    <div class="checkbox-row">
-      <input type="checkbox" id="transparentBg">
-      <label for="transparentBg">Background transparan (WebM alpha, tergantung browser)</label>
+    <div class="panel" id="panel-output">
+      <h2>Output</h2>
+      <div class="row">
+        <div><label>Durasi (s)</label><input type="number" id="duration" value="5" min="1" max="15"></div>
+        <div><label>FPS</label>
+          <select id="fps"><option value="24">24</option><option value="30" selected>30</option><option value="60">60</option></select>
+        </div>
+      </div>
+      <label>Rasio / Resolusi</label>
+      <select id="resolution">
+        <option value="1280x720">16:9 — 720p cepat</option>
+        <option value="1920x1080">16:9 — 1080p</option>
+        <option value="3840x2160">16:9 — 4K berat</option>
+        <option value="720x1280">9:16 — 720p vertikal</option>
+        <option value="1080x1920">9:16 — 1080p vertikal</option>
+        <option value="1080x1080">1:1 — 1080 persegi</option>
+        <option value="1080x1350">4:5 — 1080×1350</option>
+      </select>
+      <label>Bitrate (<span id="bitrateVal">12</span> Mbps)</label>
+      <input type="range" id="bitrate" min="2" max="60" step="1" value="12">
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="col">
+    <div class="panel" id="panel-preview">
+      <h2>Preview &amp; Aksi</h2>
+      <div class="dropzone" id="dropzone" style="margin-bottom:10px;">
+        <strong>El-Kirom Motion Engine</strong><br>
+        <span style="font-size:12px;">Preview langsung di browser, tanpa upload server</span>
+      </div>
+      <canvas id="canvas" width="1280" height="720"></canvas>
+      <div class="status" id="status">Siap.</div>
+      <button id="btnPreview" class="secondary">Preview</button>
+      <button id="btnRender" class="primary">Render &amp; Download WebM</button>
     </div>
 
-    <label>Kecepatan (<span id="speedVal">1.0</span>x)</label>
-    <input type="range" id="speed" min="0.2" max="3" step="0.1" value="1">
-
-    <label>Kepadatan Elemen (<span id="densityVal">50</span>%)</label>
-    <input type="range" id="density" min="20" max="100" step="5" value="50">
-
-    <label>Skala Ukuran (<span id="scaleVal">100</span>%)</label>
-    <input type="range" id="scale" min="50" max="150" step="5" value="100">
-
-    <button id="btnRandom" class="secondary">Acak Warna & Template</button>
-  </div>
-
-  <div class="panel">
-    <h2>2. Output</h2>
-    <div class="row">
-      <div>
-        <label>Durasi (detik)</label>
-        <input type="number" id="duration" value="5" min="1" max="15">
+    <div class="panel" id="panel-batch-right">
+      <h2>Batch Render &amp; Status</h2>
+      <button id="btnAddBatch" class="secondary">+ Tambah kombinasi saat ini</button>
+      <div class="batch-list" id="batchList"></div>
+      <div class="batch-controls">
+        <button id="btnRenderBatch" class="primary">Mulai Generate</button>
+        <button id="btnPauseBatch" class="warn" style="display:none;">Pause</button>
+        <button id="btnResumeBatch" class="secondary" style="display:none;">Resume</button>
+        <button id="btnStopBatch" class="danger" style="display:none;">Stop</button>
       </div>
-      <div>
-        <label>FPS</label>
-        <select id="fps">
-          <option value="24">24</option>
-          <option value="30" selected>30</option>
-          <option value="60">60</option>
-        </select>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="status" id="batchStatus"></div>
+      <div class="dash">
+        <div class="dash-card"><div class="label">Total</div><div class="val blue" id="dashTotal">0</div></div>
+        <div class="dash-card"><div class="label">Diproses</div><div class="val yellow" id="dashProcessed">0</div></div>
+        <div class="dash-card"><div class="label">Berhasil</div><div class="val green" id="dashSuccess">0</div></div>
+        <div class="dash-card"><div class="label">Gagal</div><div class="val red" id="dashFail">0</div></div>
+        <div class="dash-card"><div class="label">Sisa</div><div class="val blue" id="dashRemain">0</div></div>
       </div>
+      <div class="log" id="logBox"></div>
     </div>
-    <label>Rasio / Resolusi</label>
-    <select id="resolution">
-      <option value="1280x720">16:9 — 720p (1280×720) cepat</option>
-      <option value="1920x1080">16:9 — 1080p (1920×1080)</option>
-      <option value="3840x2160">16:9 — 4K (3840×2160) berat</option>
-      <option value="720x1280">9:16 — 720p vertikal</option>
-      <option value="1080x1920">9:16 — 1080p vertikal</option>
-      <option value="1080x1080">1:1 — 1080 persegi</option>
-      <option value="1080x1350">4:5 — 1080×1350</option>
-    </select>
-    <label>Bitrate (Mbps)</label>
-    <input type="range" id="bitrate" min="2" max="60" step="1" value="12">
-    <span style="font-size:12px;color:#a7d7c5;"><span id="bitrateVal">12</span> Mbps</span>
-  </div>
-
-  <div class="panel">
-    <h2>3. Preview</h2>
-    <canvas id="canvas" width="1280" height="720"></canvas>
-    <div class="status" id="status">Siap.</div>
-    <button id="btnPreview" class="secondary">Preview</button>
-    <button id="btnRender">Render &amp; Download WebM</button>
-  </div>
-
-  <div class="panel">
-    <h2>4. Batch Render</h2>
-    <button id="btnAddBatch" class="secondary">+ Tambah kombinasi saat ini</button>
-    <div class="batch-list" id="batchList"></div>
-    <button id="btnRenderBatch">Render Semua Batch</button>
-    <button id="btnStopBatch" class="danger" style="display:none;">Stop Batch</button>
-    <div class="progress"><div id="progressBar"></div></div>
-    <div class="status" id="batchStatus"></div>
-  </div>
-
-  <div class="panel">
-    <h2>5. Metadata CSV</h2>
-    <label>Judul</label>
-    <input type="text" id="metaTitle" value="Abstract Motion Background">
-    <label>Deskripsi</label>
-    <textarea id="metaDesc">Seamless loop abstract motion background, 4K.</textarea>
-    <label>Keywords (pisah koma)</label>
-    <textarea id="metaKeywords">abstract, background, motion, loop, seamless, 4k, corporate, green screen</textarea>
-    <button id="btnDownloadCSV" class="secondary">Download CSV (Adobe Stock)</button>
-    <button id="btnDownloadCSV2" class="secondary">Download CSV (Shutterstock)</button>
-  </div>
-
-  <div class="panel">
-    <h2>6. Preset Project</h2>
-    <button id="btnSavePreset" class="secondary">Simpan Preset ke JSON</button>
-    <input type="file" id="importPreset" accept=".json" style="margin-top:8px;">
   </div>
 </main>
+
+<div class="panel" id="panel-metadata" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
+  <h2>Metadata CSV</h2>
+  <label>Judul</label>
+  <input type="text" id="metaTitle" value="Abstract Motion Background">
+  <label>Deskripsi</label>
+  <textarea id="metaDesc">Seamless loop abstract motion background, 4K.</textarea>
+  <label>Keywords (pisah koma)</label>
+  <textarea id="metaKeywords">abstract, background, motion, loop, seamless, 4k, corporate, green screen</textarea>
+  <button id="btnDownloadCSV" class="secondary">Download CSV (Adobe Stock)</button>
+  <button id="btnDownloadCSV2" class="secondary">Download CSV (Shutterstock)</button>
+  <div class="platforms">
+    <span>Adobe Stock</span><span>Shutterstock</span><span>Freepik</span><span>123RF</span><span>Vecteezy</span><span>Pond5</span>
+  </div>
+</div>
+
+<div class="panel" id="panel-preset" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
+  <h2>Preset Project</h2>
+  <button id="btnSavePreset" class="secondary">Simpan Preset ke JSON</button>
+  <input type="file" id="importPreset" accept=".json" style="margin-top:8px;">
+</div>
+
+<div class="panel" id="panel-help" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
+  <h2>Bantuan</h2>
+  <div class="help-text">
+    <p><b>Motion:</b> pilih template &amp; warna di kiri, atur output, klik <code>Preview</code> lalu <code>Render &amp; Download WebM</code>.</p>
+    <p><b>Batch:</b> tambahkan beberapa kombinasi, lalu klik <code>Mulai Generate</code>. Bisa Pause/Resume/Stop.</p>
+    <p><b>Metadata:</b> isi judul, deskripsi, keyword, unduh CSV untuk Adobe Stock/Shutterstock.</p>
+    <p><b>Preset:</b> simpan pengaturan sebagai JSON, lalu muat lagi kapan pun.</p>
+    <p><b>Catatan:</b> WebM transparan tergantung dukungan browser. 4K/60fps disarankan di laptop.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 const canvas = document.getElementById('canvas');
@@ -264,13 +393,33 @@ const bitrateSlider = document.getElementById('bitrate');
 const bitrateVal = document.getElementById('bitrateVal');
 const transparentBg = document.getElementById('transparentBg');
 const stylePreset = document.getElementById('stylePreset');
+const toastEl = document.getElementById('toast');
+const logBox = document.getElementById('logBox');
 
 let animId = null;
 let startTime = 0;
 let batchQueue = [];
 let batchRunning = false;
+let batchPaused = false;
 let batchAbort = false;
+let batchStats = { total: 0, processed: 0, success: 0, fail: 0, remain: 0 };
 const TAU = Math.PI * 2;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+function log(msg) {
+  const line = document.createElement('div');
+  const now = new Date();
+  const t = now.toTimeString().slice(0, 8);
+  line.textContent = `[${t}] ${msg}`;
+  logBox.appendChild(line);
+  logBox.scrollTop = logBox.scrollHeight;
+}
 
 function setStatus(msg, type = '') {
   statusEl.textContent = msg;
@@ -288,6 +437,26 @@ speedSlider.addEventListener('input', updateSliders);
 densitySlider.addEventListener('input', updateSliders);
 scaleSlider.addEventListener('input', updateSliders);
 bitrateSlider.addEventListener('input', updateSliders);
+
+// MODE TABS
+document.querySelectorAll('.mode-tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const mode = btn.dataset.mode;
+
+    document.getElementById('panel-metadata').style.display = (mode === 'metadata') ? 'block' : 'none';
+    document.getElementById('panel-preset').style.display = (mode === 'preset') ? 'block' : 'none';
+    document.getElementById('panel-help').style.display = (mode === 'help') ? 'block' : 'none';
+
+    document.getElementById('panel-motion-left').classList.toggle('hidden', mode === 'metadata' || mode === 'preset' || mode === 'help');
+    document.getElementById('panel-output').classList.toggle('hidden', mode === 'metadata' || mode === 'preset' || mode === 'help');
+    document.getElementById('panel-preview').classList.toggle('hidden', mode === 'metadata' || mode === 'preset' || mode === 'help');
+    document.getElementById('panel-batch-right').classList.toggle('hidden', mode === 'metadata' || mode === 'preset' || mode === 'help');
+
+    if (mode === 'motion') startPreview();
+  });
+});
 
 const STYLE_PRESETS = {
   minimal: { color1: '#ffffff', color2: '#a7d7c5', bgcolor: '#0b3d2e', speed: 0.8, density: 30, scale: 90 },
@@ -310,6 +479,7 @@ stylePreset.addEventListener('change', () => {
   updateSliders();
   saveSettings();
   startPreview();
+  showToast('Preset gaya diterapkan');
 });
 
 function getConfig() {
@@ -333,19 +503,12 @@ function getConfig() {
 function saveSettings() {
   const cfg = getConfig();
   const settings = {
-    template: cfg.template,
-    color1: cfg.color1,
-    color2: cfg.color2,
+    template: cfg.template, color1: cfg.color1, color2: cfg.color2,
     bgcolor: document.getElementById('bgcolor').value,
-    duration: cfg.duration,
-    fps: cfg.fps,
+    duration: cfg.duration, fps: cfg.fps,
     resolution: document.getElementById('resolution').value,
-    speed: cfg.speed,
-    density: densitySlider.value,
-    scale: scaleSlider.value,
-    transparent: transparentBg.checked,
-    bitrate: cfg.bitrate,
-    stylePreset: stylePreset.value
+    speed: cfg.speed, density: densitySlider.value, scale: scaleSlider.value,
+    transparent: transparentBg.checked, bitrate: cfg.bitrate, stylePreset: stylePreset.value
   };
   try { localStorage.setItem('elkirom_settings', JSON.stringify(settings)); } catch (e) {}
 }
@@ -372,9 +535,7 @@ function loadSettings() {
   } catch (e) {}
 }
 
-function randomChoice(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
+function randomChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 function randomColor() {
   const letters = '0123456789ABCDEF';
   let c = '#';
@@ -391,17 +552,14 @@ document.getElementById('btnRandom').addEventListener('click', () => {
   stylePreset.value = 'custom';
   saveSettings();
   startPreview();
+  showToast('Template & warna diacak');
 });
 
 function drawFrame(cfg, t) {
   const { width: W, height: H, template, color1, color2, bgcolor, density, scale } = cfg;
   const T = t * cfg.speed;
   if (bgcolor === 'transparent') ctx.clearRect(0, 0, W, H);
-  else {
-    ctx.fillStyle = bgcolor;
-    ctx.fillRect(0, 0, W, H);
-  }
-
+  else { ctx.fillStyle = bgcolor; ctx.fillRect(0, 0, W, H); }
   const cx = W / 2, cy = H / 2;
   const minDim = Math.min(W, H) * scale;
 
@@ -410,16 +568,14 @@ function drawFrame(cfg, t) {
     for (let i = 0; i < count; i++) {
       const angle = T * TAU + (i / count) * TAU;
       const orbitR = minDim * 0.22;
-      const x = cx + Math.cos(angle) * orbitR;
-      const y = cy + Math.sin(angle) * orbitR;
+      const x = cx + Math.cos(angle) * orbitR, y = cy + Math.sin(angle) * orbitR;
       const r = minDim * 0.06 + Math.sin(T * TAU + i) * minDim * 0.015;
       ctx.beginPath();
       const points = 6;
       for (let p = 0; p <= points * 2; p++) {
         const a = (p / (points * 2)) * TAU + T * TAU * (i % 2 === 0 ? 1 : -1);
         const rad = p % 2 === 0 ? r : r * 0.45;
-        const px = x + Math.cos(a) * rad;
-        const py = y + Math.sin(a) * rad;
+        const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
         p === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
       }
       ctx.closePath();
@@ -447,557 +603,12 @@ function drawFrame(cfg, t) {
       const radius = minDim * (0.12 + i * 0.035) * 0.9;
       const dir = i % 2 === 0 ? 1 : -1;
       const angle = T * TAU * dir + (i / nodes) * TAU;
-      const x = cx + Math.cos(angle) * radius;
-      const y = cy + Math.sin(angle) * radius;
+      const x = cx + Math.cos(angle) * radius, y = cy + Math.sin(angle) * radius;
       const r = minDim * 0.018 + (i % 3) * minDim * 0.008;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, TAU);
-      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+      ctx.fillStyle = i % 2 === 0 ? color1 : color2; ctx.fill();
     }
   } else if (template === 'rings') {
     const rings = Math.round(8 * density * 2);
     for (let i = 1; i <= rings; i++) {
-      const radius = minDim * (0.08 + i * 0.045 * 0.7);
-      const dir = i % 2 === 0 ? 1 : -1;
-      const rotation = T * TAU * dir;
-      const arcLen = Math.PI * (0.5 + (i % 3) * 0.2);
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, rotation, rotation + arcLen);
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.012;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-    }
-  } else if (template === 'isogrid') {
-    const cell = minDim * 0.09;
-    const cols = Math.ceil(W / cell) + 2;
-    const rows = Math.ceil(H / (cell * 0.58)) + 2;
-    const offsetX = (T * cell * 2) % (cell * 2);
-    const offsetY = (T * cell * 1.16) % (cell * 1.16);
-    ctx.lineWidth = minDim * 0.004;
-    ctx.strokeStyle = color1;
-    const step = Math.max(1, Math.round(1 / density));
-    for (let r = -2; r < rows; r += step) {
-      for (let c = -2; c < cols; c += step) {
-        const x = c * cell * 2 + ((r % 2) ? cell : 0) - offsetX;
-        const y = r * cell * 0.58 - offsetY;
-        const hw = cell * 0.5;
-        const hh = cell * 0.29;
-        ctx.beginPath();
-        ctx.moveTo(x, y - hh);
-        ctx.lineTo(x + hw, y);
-        ctx.lineTo(x, y + hh);
-        ctx.lineTo(x - hw, y);
-        ctx.closePath();
-        if ((r + c) % 3 === 0) {
-          ctx.fillStyle = color2;
-          ctx.globalAlpha = 0.25;
-          ctx.fill();
-          ctx.globalAlpha = 1;
-        }
-        ctx.stroke();
-      }
-    }
-  } else if (template === 'gradpulse') {
-    const grad = ctx.createRadialGradient(cx, cy, minDim * 0.02, cx, cy, minDim * (0.35 + Math.sin(T * TAU) * 0.08));
-    grad.addColorStop(0, color1);
-    grad.addColorStop(1, 'transparent');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-    for (let i = 0; i < 4; i++) {
-      const rr = minDim * (0.15 + i * 0.09) + Math.sin(T * TAU + i) * minDim * 0.02;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rr, 0, TAU);
-      ctx.strokeStyle = i % 2 === 0 ? color2 : color1;
-      ctx.lineWidth = minDim * 0.006;
-      ctx.globalAlpha = 0.6;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-  } else if (template === 'stripes') {
-    const stripeW = W * 0.06;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(-Math.PI / 6);
-    const shift = (T * stripeW * 4) % (stripeW * 2);
-    const step = Math.max(1, Math.round(1 / density));
-    for (let x = -W; x < W; x += stripeW * 2 * step) {
-      ctx.fillStyle = ((Math.floor(x / stripeW) % 2) === 0) ? color1 : color2;
-      ctx.globalAlpha = 0.85;
-      ctx.fillRect(x + shift, -H, stripeW, H * 2);
-    }
-    ctx.globalAlpha = 1;
-    ctx.restore();
-  } else if (template === 'concpulse') {
-    const count = Math.round(6 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const phase = (T + i / count) % 1;
-      const r = minDim * 0.05 + phase * minDim * 0.45;
-      const alpha = 1 - phase;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, TAU);
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.globalAlpha = alpha;
-      ctx.lineWidth = minDim * 0.012 * (1 - phase * 0.5);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'dotmatrix') {
-    const cols = Math.round(14 * density * 2);
-    const rows = Math.round(8 * density * 2);
-    const gapX = W / (cols + 1);
-    const gapY = H / (rows + 1);
-    for (let r = 1; r <= rows; r++) {
-      for (let c = 1; c <= cols; c++) {
-        const phase = (c / cols + r / rows) * 0.5;
-        const s = Math.sin(T * TAU + phase * TAU) * 0.5 + 0.5;
-        const radius = minDim * 0.012 + s * minDim * 0.022;
-        ctx.beginPath();
-        ctx.arc(c * gapX, r * gapY, radius, 0, TAU);
-        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
-        ctx.globalAlpha = 0.35 + s * 0.65;
-        ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'hexwave') {
-    const radius = minDim * 0.09;
-    const cols = Math.ceil(W / (radius * 1.5)) + 2;
-    const rows = Math.ceil(H / (radius * 1.732)) + 2;
-    const step = Math.max(1, Math.round(1 / density));
-    for (let r = -1; r < rows; r += step) {
-      for (let c = -1; c < cols; c += step) {
-        const x = c * radius * 1.5;
-        const y = r * radius * 1.732 + (c % 2 ? radius * 0.866 : 0);
-        const dist = Math.hypot(x - cx, y - cy) / minDim;
-        const s = Math.sin(T * TAU - dist * 6) * 0.5 + 0.5;
-        const rad = radius * (0.55 + s * 0.35);
-        ctx.beginPath();
-        for (let p = 0; p < 6; p++) {
-          const a = (p / 6) * TAU;
-          const px = x + Math.cos(a) * rad;
-          const py = y + Math.sin(a) * rad;
-          p === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
-        ctx.globalAlpha = 0.25 + s * 0.55;
-        ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'cube') {
-    const size = minDim * 0.12;
-    const cols = Math.ceil(W / (size * 2.2)) + 1;
-    const rows = Math.ceil(H / (size * 2.2)) + 1;
-    const step = Math.max(1, Math.round(1 / density));
-    for (let r = 0; r < rows; r += step) {
-      for (let c = 0; c < cols; c += step) {
-        const bx = c * size * 2.2 + size;
-        const by = r * size * 2.2 + size;
-        const phase = ((c + r) % 3) / 3;
-        const rot = Math.sin(T * TAU + phase * TAU) * 0.4;
-        const s = size * 0.7;
-        ctx.save();
-        ctx.translate(bx, by);
-        ctx.rotate(rot);
-        ctx.fillStyle = color1;
-        ctx.fillRect(-s / 2, -s / 2, s, s * 0.6);
-        ctx.fillStyle = color2;
-        ctx.globalAlpha = 0.7;
-        ctx.fillRect(-s / 2, s * 0.1, s, s * 0.6);
-        ctx.globalAlpha = 1;
-        ctx.restore();
-      }
-    }
-  } else if (template === 'diamond') {
-    const size = minDim * 0.07;
-    const cols = Math.ceil(W / (size * 1.6)) + 2;
-    const rows = Math.ceil(H / (size * 1.6)) + 2;
-    const off = (T * size * 2) % (size * 1.6);
-    const step = Math.max(1, Math.round(1 / density));
-    for (let r = -1; r < rows; r += step) {
-      for (let c = -1; c < cols; c += step) {
-        const x = c * size * 1.6 + (r % 2 ? size * 0.8 : 0) - off;
-        const y = r * size * 1.6;
-        const s = size * (0.5 + 0.2 * Math.sin(T * TAU + c + r));
-        ctx.beginPath();
-        ctx.moveTo(x, y - s);
-        ctx.lineTo(x + s, y);
-        ctx.lineTo(x, y + s);
-        ctx.lineTo(x - s, y);
-        ctx.closePath();
-        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
-        ctx.globalAlpha = 0.5;
-        ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'triangle') {
-    const size = minDim * 0.12;
-    const cols = Math.ceil(W / size) + 1;
-    const rows = Math.ceil(H / (size * 0.866)) + 1;
-    const step = Math.max(1, Math.round(1 / density));
-    for (let r = 0; r < rows; r += step) {
-      for (let c = 0; c < cols; c += step) {
-        const x = c * size + (r % 2 ? size / 2 : 0);
-        const y = r * size * 0.866;
-        const s = 0.3 + 0.2 * Math.sin(T * TAU + c * 0.5 + r * 0.5);
-        ctx.beginPath();
-        ctx.moveTo(x, y - size * s);
-        ctx.lineTo(x + size * s, y + size * s);
-        ctx.lineTo(x - size * s, y + size * s);
-        ctx.closePath();
-        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
-        ctx.globalAlpha = 0.6;
-        ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'square') {
-    const count = Math.round(8 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const s = minDim * (0.08 + i * 0.045) * (0.8 + 0.2 * Math.sin(T * TAU + i));
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(T * TAU * (i % 2 === 0 ? 1 : -1) * 0.5 + i * 0.3);
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.008;
-      ctx.strokeRect(-s / 2, -s / 2, s, s);
-      ctx.restore();
-    }
-  } else if (template === 'sine') {
-    const lines = Math.round(12 * density * 2);
-    for (let i = 0; i < lines; i++) {
-      const y0 = H * (0.1 + 0.8 * i / Math.max(1, lines - 1));
-      ctx.beginPath();
-      for (let x = 0; x <= W; x += W / 80) {
-        const y = y0 + Math.sin((x / W) * TAU * 3 + T * TAU + i) * minDim * 0.03;
-        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.004;
-      ctx.stroke();
-    }
-  } else if (template === 'radialburst') {
-    const rays = Math.round(24 * density * 2);
-    for (let i = 0; i < rays; i++) {
-      const a = (i / rays) * TAU + T * TAU * (i % 2 === 0 ? 1 : -1) * 0.5;
-      const len = minDim * (0.2 + 0.2 * Math.abs(Math.sin(T * TAU + i)));
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.004;
-      ctx.stroke();
-    }
-  } else if (template === 'zigzag') {
-    const lines = Math.round(8 * density * 2);
-    for (let i = 0; i < lines; i++) {
-      const y0 = H * (0.1 + 0.8 * i / Math.max(1, lines - 1));
-      ctx.beginPath();
-      const seg = 12;
-      for (let x = 0; x <= seg; x++) {
-        const px = (x / seg) * W;
-        const py = y0 + (x % 2 === 0 ? -1 : 1) * minDim * 0.04 + Math.sin(T * TAU + i) * minDim * 0.02;
-        x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-      }
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.005;
-      ctx.stroke();
-    }
-  } else if (template === 'ribbon') {
-    const count = Math.round(6 * density * 2);
-    for (let i = 0; i < count; i++) {
-      ctx.beginPath();
-      const yBase = H * (0.2 + 0.6 * i / Math.max(1, count - 1));
-      for (let x = 0; x <= W; x += W / 60) {
-        const y = yBase + Math.sin((x / W) * TAU * 2 + T * TAU + i) * minDim * 0.06;
-        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.02;
-      ctx.globalAlpha = 0.5;
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'spiraldots') {
-    const count = Math.round(60 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * TAU * 3 + T * TAU;
-      const r = minDim * (0.05 + 0.4 * (i / count));
-      const x = cx + Math.cos(a) * r;
-      const y = cy + Math.sin(a) * r;
-      ctx.beginPath();
-      ctx.arc(x, y, minDim * 0.008 + (i / count) * minDim * 0.01, 0, TAU);
-      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
-      ctx.fill();
-    }
-  } else if (template === 'starfield') {
-    const count = Math.round(100 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const seed = (i * 9301 + 49297) % 233280;
-      const rx = (seed / 233280) * W;
-      const ry = ((seed * 7) % 233280) / 233280 * H;
-      const s = (i % 5) + 1;
-      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
-      ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(T * TAU + i));
-      ctx.fillRect(rx, ry, s, s);
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'vortex') {
-    const count = Math.round(80 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * TAU * 4 + T * TAU;
-      const r = minDim * 0.45 * (1 - (i / count)) + Math.sin(T * TAU + i) * minDim * 0.02;
-      const x = cx + Math.cos(a) * r;
-      const y = cy + Math.sin(a) * r;
-      ctx.beginPath();
-      ctx.arc(x, y, minDim * 0.01, 0, TAU);
-      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
-      ctx.fill();
-    }
-  }
-}
-
-function startPreview() {
-  cancelAnimationFrame(animId);
-  const cfg = getConfig();
-  canvas.width = cfg.width;
-  canvas.height = cfg.height;
-  startTime = performance.now();
-  setStatus(`Preview ${cfg.width}×${cfg.height}...`);
-  saveSettings();
-
-  function loop(now) {
-    const elapsed = ((now - startTime) / 1000) % cfg.duration;
-    const t = elapsed / cfg.duration;
-    drawFrame(cfg, t);
-    animId = requestAnimationFrame(loop);
-  }
-  animId = requestAnimationFrame(loop);
-}
-
-async function recordVideo(cfg, filename) {
-  return new Promise((resolve, reject) => {
-    const stream = canvas.captureStream(cfg.fps);
-    let mime = 'video/webm;codecs=vp9';
-    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8';
-    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
-
-    const recorder = new MediaRecorder(stream, {
-      mimeType: mime,
-      videoBitsPerSecond: cfg.bitrate * 1000000
-    });
-    const chunks = [];
-    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-
-    recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      resolve();
-    };
-
-    recorder.onerror = reject;
-    recorder.start();
-    const start = performance.now();
-    const totalMs = cfg.duration * 1000;
-
-    function renderLoop(now) {
-      if (batchAbort) {
-        recorder.stop();
-        return;
-      }
-      const elapsed = now - start;
-      const t = Math.min(elapsed / totalMs, 0.999);
-      drawFrame(cfg, t);
-      if (elapsed < totalMs) {
-        requestAnimationFrame(renderLoop);
-      } else {
-        drawFrame(cfg, 1);
-        setTimeout(() => recorder.stop(), 100);
-      }
-    }
-    requestAnimationFrame(renderLoop);
-  });
-}
-
-async function renderAndDownload() {
-  cancelAnimationFrame(animId);
-  const cfg = getConfig();
-  canvas.width = cfg.width;
-  canvas.height = cfg.height;
-  btnRender.disabled = true;
-  setStatus('Menyiapkan render...');
-  const filename = `elkirom_${cfg.template}_${cfg.width}x${cfg.height}.webm`;
-  await recordVideo(cfg, filename);
-  setStatus(`Selesai! File WebM terunduh.`, 'ok');
-  btnRender.disabled = false;
-}
-
-btnPreview.addEventListener('click', startPreview);
-btnRender.addEventListener('click', renderAndDownload);
-
-const batchListEl = document.getElementById('batchList');
-const btnAddBatch = document.getElementById('btnAddBatch');
-const btnRenderBatch = document.getElementById('btnRenderBatch');
-const btnStopBatch = document.getElementById('btnStopBatch');
-const progressBar = document.getElementById('progressBar');
-const batchStatus = document.getElementById('batchStatus');
-
-function renderBatchList() {
-  batchListEl.innerHTML = '';
-  batchQueue.forEach((item, index) => {
-    const row = document.createElement('div');
-    row.className = 'batch-item';
-    row.innerHTML = `<span>${index + 1}. ${item.template} — ${item.width}x${item.height}, ${item.duration}s</span>`;
-    const removeBtn = document.createElement('button');
-    removeBtn.textContent = 'Hapus';
-    removeBtn.addEventListener('click', () => {
-      batchQueue.splice(index, 1);
-      renderBatchList();
-    });
-    row.appendChild(removeBtn);
-    batchListEl.appendChild(row);
-  });
-}
-
-btnAddBatch.addEventListener('click', () => {
-  const cfg = getConfig();
-  batchQueue.push({ ...cfg });
-  renderBatchList();
-  batchStatus.textContent = `${batchQueue.length} kombinasi dalam antrian.`;
-});
-
-btnRenderBatch.addEventListener('click', async () => {
-  if (batchQueue.length === 0) {
-    batchStatus.textContent = 'Antrian kosong. Tambahkan kombinasi dulu.';
-    return;
-  }
-  if (batchRunning) return;
-  batchRunning = true;
-  batchAbort = false;
-  btnRenderBatch.disabled = true;
-  btnStopBatch.style.display = 'block';
-  cancelAnimationFrame(animId);
-
-  for (let i = 0; i < batchQueue.length; i++) {
-    if (batchAbort) break;
-    const item = batchQueue[i];
-    canvas.width = item.width;
-    canvas.height = item.height;
-    batchStatus.textContent = `Rendering ${i + 1}/${batchQueue.length}: ${item.template}...`;
-    progressBar.style.width = `${((i) / batchQueue.length) * 100}%`;
-    const filename = `elkirom_batch_${i + 1}_${item.template}_${item.width}x${item.height}.webm`;
-    await recordVideo(item, filename);
-  }
-
-  progressBar.style.width = '100%';
-  batchStatus.textContent = batchAbort ? 'Batch dihentikan.' : 'Semua batch selesai!';
-  batchRunning = false;
-  btnRenderBatch.disabled = false;
-  btnStopBatch.style.display = 'none';
-  startPreview();
-});
-
-btnStopBatch.addEventListener('click', () => {
-  batchAbort = true;
-});
-
-function csvEscape(text) {
-  if (text == null) return '';
-  const s = String(text).replace(/"/g, '""');
-  return /[",\n]/.test(s) ? `"${s}"` : s;
-}
-
-function downloadFile(content, filename, type) {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
-}
-
-document.getElementById('btnDownloadCSV').addEventListener('click', () => {
-  const title = document.getElementById('metaTitle').value;
-  const desc = document.getElementById('metaDesc').value;
-  const kw = document.getElementById('metaKeywords').value;
-  const rows = [
-    ['Filename', 'Title', 'Keywords', 'Description'],
-    ['elkirom_output.webm', title, kw, desc]
-  ];
-  const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n');
-  downloadFile(csv, 'metadata_adobe_stock.csv', 'text/csv');
-});
-
-document.getElementById('btnDownloadCSV2').addEventListener('click', () => {
-  const title = document.getElementById('metaTitle').value;
-  const desc = document.getElementById('metaDesc').value;
-  const kw = document.getElementById('metaKeywords').value;
-  const rows = [
-    ['Description', 'Keywords', 'Filename', 'Title'],
-    [desc, kw, 'elkirom_output.webm', title]
-  ];
-  const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n');
-  downloadFile(csv, 'metadata_shutterstock.csv', 'text/csv');
-});
-
-document.getElementById('btnSavePreset').addEventListener('click', () => {
-  const cfg = getConfig();
-  downloadFile(JSON.stringify(cfg, null, 2), 'elkirom_preset.json', 'application/json');
-});
-
-document.getElementById('importPreset').addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const cfg = JSON.parse(ev.target.result);
-      if (cfg.template) document.getElementById('template').value = cfg.template;
-      if (cfg.color1) document.getElementById('color1').value = cfg.color1;
-      if (cfg.color2) document.getElementById('color2').value = cfg.color2;
-      if (cfg.bgcolor && cfg.bgcolor !== 'transparent') document.getElementById('bgcolor').value = cfg.bgcolor;
-      if (cfg.duration) document.getElementById('duration').value = cfg.duration;
-      if (cfg.fps) document.getElementById('fps').value = cfg.fps;
-      if (cfg.width && cfg.height) document.getElementById('resolution').value = `${cfg.width}x${cfg.height}`;
-      if (cfg.speed) speedSlider.value = cfg.speed;
-      if (cfg.density) densitySlider.value = Math.round(cfg.density * 100);
-      if (cfg.scale) scaleSlider.value = Math.round(cfg.scale * 100);
-      if (cfg.bitrate) bitrateSlider.value = cfg.bitrate;
-      transparentBg.checked = cfg.bgcolor === 'transparent';
-      updateSliders();
-      saveSettings();
-      startPreview();
-      alert('Preset berhasil dimuat.');
-    } catch (err) {
-      alert('Gagal membaca file JSON.');
-    }
-  };
-  reader.readAsText(file);
-});
-
-updateSliders();
-loadSettings();
-window.addEventListener('load', () => {
-  startPreview();
-  renderBatchList();
-});
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(err => console.log('SW gagal:', err));
-  });
-}
-</script>
-</body>
-</html>
+      const radius = minDim * (0.08 + i * 
