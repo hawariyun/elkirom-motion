@@ -611,4 +611,555 @@ function drawFrame(cfg, t) {
   } else if (template === 'rings') {
     const rings = Math.round(8 * density * 2);
     for (let i = 1; i <= rings; i++) {
-      const radius = minDim * (0.08 + i * 
+      const radius = minDim * (0.08 + i * 0.045 * 0.7);
+      const dir = i % 2 === 0 ? 1 : -1;
+      const rotation = T * TAU * dir;
+      const arcLen = Math.PI * (0.5 + (i % 3) * 0.2);
+      ctx.beginPath(); ctx.arc(cx, cy, radius, rotation, rotation + arcLen);
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.012; ctx.lineCap = 'round'; ctx.stroke();
+    }
+  } else if (template === 'isogrid') {
+    const cell = minDim * 0.09;
+    const cols = Math.ceil(W / cell) + 2;
+    const rows = Math.ceil(H / (cell * 0.58)) + 2;
+    const offsetX = (T * cell * 2) % (cell * 2);
+    const offsetY = (T * cell * 1.16) % (cell * 1.16);
+    ctx.lineWidth = minDim * 0.004; ctx.strokeStyle = color1;
+    const step = Math.max(1, Math.round(1 / density));
+    for (let r = -2; r < rows; r += step) {
+      for (let c = -2; c < cols; c += step) {
+        const x = c * cell * 2 + ((r % 2) ? cell : 0) - offsetX;
+        const y = r * cell * 0.58 - offsetY;
+        const hw = cell * 0.5, hh = cell * 0.29;
+        ctx.beginPath();
+        ctx.moveTo(x, y - hh); ctx.lineTo(x + hw, y);
+        ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y);
+        ctx.closePath();
+        if ((r + c) % 3 === 0) { ctx.fillStyle = color2; ctx.globalAlpha = 0.25; ctx.fill(); ctx.globalAlpha = 1; }
+        ctx.stroke();
+      }
+    }
+  } else if (template === 'gradpulse') {
+    const grad = ctx.createRadialGradient(cx, cy, minDim * 0.02, cx, cy, minDim * (0.35 + Math.sin(T * TAU) * 0.08));
+    grad.addColorStop(0, color1); grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 4; i++) {
+      const rr = minDim * (0.15 + i * 0.09) + Math.sin(T * TAU + i) * minDim * 0.02;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU);
+      ctx.strokeStyle = i % 2 === 0 ? color2 : color1;
+      ctx.lineWidth = minDim * 0.006; ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  } else if (template === 'stripes') {
+    const stripeW = W * 0.06;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-Math.PI / 6);
+    const shift = (T * stripeW * 4) % (stripeW * 2);
+    const step = Math.max(1, Math.round(1 / density));
+    for (let x = -W; x < W; x += stripeW * 2 * step) {
+      ctx.fillStyle = ((Math.floor(x / stripeW) % 2) === 0) ? color1 : color2;
+      ctx.globalAlpha = 0.85; ctx.fillRect(x + shift, -H, stripeW, H * 2);
+    }
+    ctx.globalAlpha = 1; ctx.restore();
+  } else if (template === 'concpulse') {
+    const count = Math.round(6 * density * 2);
+    for (let i = 0; i < count; i++) {
+      const phase = (T + i / count) % 1;
+      const r = minDim * 0.05 + phase * minDim * 0.45;
+      const alpha = 1 - phase;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU);
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.globalAlpha = alpha; ctx.lineWidth = minDim * 0.012 * (1 - phase * 0.5);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'dotmatrix') {
+    const cols = Math.round(14 * density * 2);
+    const rows = Math.round(8 * density * 2);
+    const gapX = W / (cols + 1), gapY = H / (rows + 1);
+    for (let r = 1; r <= rows; r++) {
+      for (let c = 1; c <= cols; c++) {
+        const phase = (c / cols + r / rows) * 0.5;
+        const s = Math.sin(T * TAU + phase * TAU) * 0.5 + 0.5;
+        const radius = minDim * 0.012 + s * minDim * 0.022;
+        ctx.beginPath(); ctx.arc(c * gapX, r * gapY, radius, 0, TAU);
+        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
+        ctx.globalAlpha = 0.35 + s * 0.65; ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'hexwave') {
+    const radius = minDim * 0.09;
+    const cols = Math.ceil(W / (radius * 1.5)) + 2;
+    const rows = Math.ceil(H / (radius * 1.732)) + 2;
+    const step = Math.max(1, Math.round(1 / density));
+    for (let r = -1; r < rows; r += step) {
+      for (let c = -1; c < cols; c += step) {
+        const x = c * radius * 1.5;
+        const y = r * radius * 1.732 + (c % 2 ? radius * 0.866 : 0);
+        const dist = Math.hypot(x - cx, y - cy) / minDim;
+        const s = Math.sin(T * TAU - dist * 6) * 0.5 + 0.5;
+        const rad = radius * (0.55 + s * 0.35);
+        ctx.beginPath();
+        for (let p = 0; p < 6; p++) {
+          const a = (p / 6) * TAU;
+          const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
+          p === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
+        ctx.globalAlpha = 0.25 + s * 0.55; ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'cube') {
+    const size = minDim * 0.12;
+    const cols = Math.ceil(W / (size * 2.2)) + 1;
+    const rows = Math.ceil(H / (size * 2.2)) + 1;
+    const step = Math.max(1, Math.round(1 / density));
+    for (let r = 0; r < rows; r += step) {
+      for (let c = 0; c < cols; c += step) {
+        const bx = c * size * 2.2 + size, by = r * size * 2.2 + size;
+        const phase = ((c + r) % 3) / 3;
+        const rot = Math.sin(T * TAU + phase * TAU) * 0.4;
+        const s = size * 0.7;
+        ctx.save(); ctx.translate(bx, by); ctx.rotate(rot);
+        ctx.fillStyle = color1; ctx.fillRect(-s / 2, -s / 2, s, s * 0.6);
+        ctx.fillStyle = color2; ctx.globalAlpha = 0.7;
+        ctx.fillRect(-s / 2, s * 0.1, s, s * 0.6);
+        ctx.globalAlpha = 1; ctx.restore();
+      }
+    }
+  } else if (template === 'diamond') {
+    const size = minDim * 0.07;
+    const cols = Math.ceil(W / (size * 1.6)) + 2;
+    const rows = Math.ceil(H / (size * 1.6)) + 2;
+    const off = (T * size * 2) % (size * 1.6);
+    const step = Math.max(1, Math.round(1 / density));
+    for (let r = -1; r < rows; r += step) {
+      for (let c = -1; c < cols; c += step) {
+        const x = c * size * 1.6 + (r % 2 ? size * 0.8 : 0) - off;
+        const y = r * size * 1.6;
+        const s = size * (0.5 + 0.2 * Math.sin(T * TAU + c + r));
+        ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y);
+        ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath();
+        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
+        ctx.globalAlpha = 0.5; ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'triangle') {
+    const size = minDim * 0.12;
+    const cols = Math.ceil(W / size) + 1;
+    const rows = Math.ceil(H / (size * 0.866)) + 1;
+    const step = Math.max(1, Math.round(1 / density));
+    for (let r = 0; r < rows; r += step) {
+      for (let c = 0; c < cols; c += step) {
+        const x = c * size + (r % 2 ? size / 2 : 0);
+        const y = r * size * 0.866;
+        const s = 0.3 + 0.2 * Math.sin(T * TAU + c * 0.5 + r * 0.5);
+        ctx.beginPath(); ctx.moveTo(x, y - size * s);
+        ctx.lineTo(x + size * s, y + size * s);
+        ctx.lineTo(x - size * s, y + size * s); ctx.closePath();
+        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
+        ctx.globalAlpha = 0.6; ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'square') {
+    const count = Math.round(8 * density * 2);
+    for (let i = 0; i < count; i++) {
+      const s = minDim * (0.08 + i * 0.045) * (0.8 + 0.2 * Math.sin(T * TAU + i));
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.rotate(T * TAU * (i % 2 === 0 ? 1 : -1) * 0.5 + i * 0.3);
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.008;
+      ctx.strokeRect(-s / 2, -s / 2, s, s); ctx.restore();
+    }
+  } else if (template === 'sine') {
+    const lines = Math.round(12 * density * 2);
+    for (let i = 0; i < lines; i++) {
+      const y0 = H * (0.1 + 0.8 * i / Math.max(1, lines - 1));
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += W / 80) {
+        const y = y0 + Math.sin((x / W) * TAU * 3 + T * TAU + i) * minDim * 0.03;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.004; ctx.stroke();
+    }
+  } else if (template === 'radialburst') {
+    const rays = Math.round(24 * density * 2);
+    for (let i = 0; i < rays; i++) {
+      const a = (i / rays) * TAU + T * TAU * (i % 2 === 0 ? 1 : -1) * 0.5;
+      const len = minDim * (0.2 + 0.2 * Math.abs(Math.sin(T * TAU + i)));
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.004; ctx.stroke();
+    }
+  } else if (template === 'zigzag') {
+    const lines = Math.round(8 * density * 2);
+    for (let i = 0; i < lines; i++) {
+      const y0 = H * (0.1 + 0.8 * i / Math.max(1, lines - 1));
+      ctx.beginPath();
+      const seg = 12;
+      for (let x = 0; x <= seg; x++) {
+        const px = (x / seg) * W;
+        const py = y0 + (x % 2 === 0 ? -1 : 1) * minDim * 0.04 + Math.sin(T * TAU + i) * minDim * 0.02;
+        x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.005; ctx.stroke();
+    }
+  } else if (template === 'ribbon') {
+    const count = Math.round(6 * density * 2);
+    for (let i = 0; i < count; i++) {
+      ctx.beginPath();
+      const yBase = H * (0.2 + 0.6 * i / Math.max(1, count - 1));
+      for (let x = 0; x <= W; x += W / 60) {
+        const y = yBase + Math.sin((x / W) * TAU * 2 + T * TAU + i) * minDim * 0.06;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.02; ctx.globalAlpha = 0.5; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'spiraldots') {
+    const count = Math.round(60 * density * 2);
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU * 3 + T * TAU;
+      const r = minDim * (0.05 + 0.4 * (i / count));
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      ctx.beginPath(); ctx.arc(x, y, minDim * 0.008 + (i / count) * minDim * 0.01, 0, TAU);
+      ctx.fillStyle = i % 2 === 0 ? color1 : color2; ctx.fill();
+    }
+  } else if (template === 'starfield') {
+    const count = Math.round(100 * density * 2);
+    for (let i = 0; i < count; i++) {
+      const seed = (i * 9301 + 49297) % 233280;
+      const rx = (seed / 233280) * W;
+      const ry = ((seed * 7) % 233280) / 233280 * H;
+      const s = (i % 5) + 1;
+      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
+      ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(T * TAU + i));
+      ctx.fillRect(rx, ry, s, s);
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'vortex') {
+    const count = Math.round(80 * density * 2);
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU * 4 + T * TAU;
+      const r = minDim * 0.45 * (1 - (i / count)) + Math.sin(T * TAU + i) * minDim * 0.02;
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      ctx.beginPath(); ctx.arc(x, y, minDim * 0.01, 0, TAU);
+      ctx.fillStyle = i % 2 === 0 ? color1 : color2; ctx.fill();
+    }
+  }
+}
+
+function startPreview() {
+  cancelAnimationFrame(animId);
+  const cfg = getConfig();
+  canvas.width = cfg.width;
+  canvas.height = cfg.height;
+  startTime = performance.now();
+  setStatus(`Preview ${cfg.width}×${cfg.height}...`);
+  saveSettings();
+
+  function loop(now) {
+    const elapsed = ((now - startTime) / 1000) % cfg.duration;
+    const t = elapsed / cfg.duration;
+    drawFrame(cfg, t);
+    animId = requestAnimationFrame(loop);
+  }
+  animId = requestAnimationFrame(loop);
+}
+
+async function recordVideo(cfg, filename) {
+  return new Promise((resolve, reject) => {
+    const stream = canvas.captureStream(cfg.fps);
+    let mime = 'video/webm;codecs=vp9';
+    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8';
+    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+
+    const recorder = new MediaRecorder(stream, {
+      mimeType: mime,
+      videoBitsPerSecond: cfg.bitrate * 1000000
+    });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      resolve();
+    };
+
+    recorder.onerror = reject;
+    recorder.start();
+    const start = performance.now();
+    const totalMs = cfg.duration * 1000;
+
+    function renderLoop(now) {
+      if (batchAbort) { recorder.stop(); return; }
+      const elapsed = now - start;
+      const t = Math.min(elapsed / totalMs, 0.999);
+      drawFrame(cfg, t);
+      if (elapsed < totalMs) requestAnimationFrame(renderLoop);
+      else { drawFrame(cfg, 1); setTimeout(() => recorder.stop(), 100); }
+    }
+    requestAnimationFrame(renderLoop);
+  });
+}
+
+async function renderAndDownload() {
+  cancelAnimationFrame(animId);
+  const cfg = getConfig();
+  canvas.width = cfg.width;
+  canvas.height = cfg.height;
+  btnRender.disabled = true;
+  btnRender.textContent = 'Merendering...';
+  setStatus('Menyiapkan render...');
+  log(`Render mulai: ${cfg.template} ${cfg.width}x${cfg.height}`);
+  const filename = `elkirom_${cfg.template}_${cfg.width}x${cfg.height}.webm`;
+  await recordVideo(cfg, filename);
+  setStatus('Selesai! File WebM terunduh.', 'ok');
+  log(`Render selesai: ${filename}`);
+  btnRender.disabled = false;
+  btnRender.textContent = 'Render & Download WebM';
+  showToast('Render selesai, file WebM terunduh');
+}
+
+btnPreview.addEventListener('click', startPreview);
+btnRender.addEventListener('click', renderAndDownload);
+
+const batchListEl = document.getElementById('batchList');
+const btnAddBatch = document.getElementById('btnAddBatch');
+const btnRenderBatch = document.getElementById('btnRenderBatch');
+const btnPauseBatch = document.getElementById('btnPauseBatch');
+const btnResumeBatch = document.getElementById('btnResumeBatch');
+const btnStopBatch = document.getElementById('btnStopBatch');
+const progressBar = document.getElementById('progressBar');
+const batchStatus = document.getElementById('batchStatus');
+
+function updateDash() {
+  document.getElementById('dashTotal').textContent = batchStats.total;
+  document.getElementById('dashProcessed').textContent = batchStats.processed;
+  document.getElementById('dashSuccess').textContent = batchStats.success;
+  document.getElementById('dashFail').textContent = batchStats.fail;
+  document.getElementById('dashRemain').textContent = batchStats.remain;
+}
+
+function renderBatchList() {
+  batchListEl.innerHTML = '';
+  batchQueue.forEach((item, index) => {
+    const row = document.createElement('div');
+    row.className = 'batch-item';
+    row.innerHTML = `<span>${index + 1}. ${item.template} — ${item.width}x${item.height}, ${item.duration}s</span>`;
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Hapus';
+    removeBtn.addEventListener('click', () => {
+      batchQueue.splice(index, 1);
+      renderBatchList();
+      batchStats.total = batchQueue.length;
+      batchStats.remain = batchQueue.length - batchStats.processed;
+      updateDash();
+    });
+    row.appendChild(removeBtn);
+    batchListEl.appendChild(row);
+  });
+  batchStats.total = batchQueue.length;
+  batchStats.remain = batchQueue.length - batchStats.processed;
+  updateDash();
+}
+
+btnAddBatch.addEventListener('click', () => {
+  const cfg = getConfig();
+  batchQueue.push({ ...cfg });
+  renderBatchList();
+  batchStatus.textContent = `${batchQueue.length} kombinasi dalam antrian.`;
+  log(`Tambah ke batch: ${cfg.template} ${cfg.width}x${cfg.height}`);
+  showToast('Kombinasi ditambahkan ke batch');
+});
+
+btnRenderBatch.addEventListener('click', async () => {
+  if (batchQueue.length === 0) {
+    batchStatus.textContent = 'Antrian kosong. Tambahkan kombinasi dulu.';
+    showToast('Antrian batch kosong');
+    return;
+  }
+  if (batchRunning) return;
+  batchRunning = true;
+  batchAbort = false;
+  batchPaused = false;
+  batchStats = { total: batchQueue.length, processed: 0, success: 0, fail: 0, remain: batchQueue.length };
+  updateDash();
+  btnRenderBatch.style.display = 'none';
+  btnPauseBatch.style.display = 'block';
+  btnResumeBatch.style.display = 'none';
+  btnStopBatch.style.display = 'block';
+  cancelAnimationFrame(animId);
+  log(`Batch mulai: ${batchQueue.length} item`);
+
+  for (let i = 0; i < batchQueue.length; i++) {
+    if (batchAbort) break;
+    while (batchPaused && !batchAbort) await new Promise(r => setTimeout(r, 200));
+    if (batchAbort) break;
+
+    const item = batchQueue[i];
+    canvas.width = item.width;
+    canvas.height = item.height;
+    batchStatus.textContent = `Rendering ${i + 1}/${batchQueue.length}: ${item.template}...`;
+    log(`Render ${i + 1}/${batchQueue.length}: ${item.template} ${item.width}x${item.height}`);
+    progressBar.style.width = `${(i / batchQueue.length) * 100}%`;
+
+    try {
+      const filename = `elkirom_batch_${i + 1}_${item.template}_${item.width}x${item.height}.webm`;
+      await recordVideo(item, filename);
+      batchStats.success++;
+    } catch (e) {
+      batchStats.fail++;
+      log(`Gagal render item ${i + 1}: ${e.message || e}`);
+    }
+    batchStats.processed++;
+    batchStats.remain = batchQueue.length - batchStats.processed;
+    updateDash();
+  }
+
+  progressBar.style.width = '100%';
+  batchStatus.textContent = batchAbort ? 'Batch dihentikan.' : 'Semua batch selesai!';
+  log(batchAbort ? 'Batch dihentikan' : 'Batch selesai');
+  showToast(batchAbort ? 'Batch dihentikan' : 'Batch selesai');
+  batchRunning = false;
+  btnRenderBatch.style.display = 'block';
+  btnPauseBatch.style.display = 'none';
+  btnResumeBatch.style.display = 'none';
+  btnStopBatch.style.display = 'none';
+  startPreview();
+});
+
+btnPauseBatch.addEventListener('click', () => {
+  batchPaused = true;
+  btnPauseBatch.style.display = 'none';
+  btnResumeBatch.style.display = 'block';
+  batchStatus.textContent = 'Batch dijeda...';
+  log('Batch dijeda');
+});
+
+btnResumeBatch.addEventListener('click', () => {
+  batchPaused = false;
+  btnResumeBatch.style.display = 'none';
+  btnPauseBatch.style.display = 'block';
+  batchStatus.textContent = 'Melanjutkan batch...';
+  log('Batch dilanjutkan');
+});
+
+btnStopBatch.addEventListener('click', () => {
+  batchAbort = true;
+  batchPaused = false;
+  log('Batch dihentikan oleh pengguna');
+});
+
+function csvEscape(text) {
+  if (text == null) return '';
+  const s = String(text).replace(/"/g, '""');
+  return /[",\n]/.test(s) ? `"${s}"` : s;
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+document.getElementById('btnDownloadCSV').addEventListener('click', () => {
+  const title = document.getElementById('metaTitle').value;
+  const desc = document.getElementById('metaDesc').value;
+  const kw = document.getElementById('metaKeywords').value;
+  const rows = [
+    ['Filename', 'Title', 'Keywords', 'Description'],
+    ['elkirom_output.webm', title, kw, desc]
+  ];
+  const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n');
+  downloadFile(csv, 'metadata_adobe_stock.csv', 'text/csv');
+  showToast('CSV Adobe Stock diunduh');
+  log('CSV Adobe Stock diunduh');
+});
+
+document.getElementById('btnDownloadCSV2').addEventListener('click', () => {
+  const title = document.getElementById('metaTitle').value;
+  const desc = document.getElementById('metaDesc').value;
+  const kw = document.getElementById('metaKeywords').value;
+  const rows = [
+    ['Description', 'Keywords', 'Filename', 'Title'],
+    [desc, kw, 'elkirom_output.webm', title]
+  ];
+  const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n');
+  downloadFile(csv, 'metadata_shutterstock.csv', 'text/csv');
+  showToast('CSV Shutterstock diunduh');
+  log('CSV Shutterstock diunduh');
+});
+
+document.getElementById('btnSavePreset').addEventListener('click', () => {
+  const cfg = getConfig();
+  downloadFile(JSON.stringify(cfg, null, 2), 'elkirom_preset.json', 'application/json');
+  showToast('Preset JSON diunduh');
+  log('Preset JSON diunduh');
+});
+
+document.getElementById('importPreset').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const cfg = JSON.parse(ev.target.result);
+      if (cfg.template) document.getElementById('template').value = cfg.template;
+      if (cfg.color1) document.getElementById('color1').value = cfg.color1;
+      if (cfg.color2) document.getElementById('color2').value = cfg.color2;
+      if (cfg.bgcolor && cfg.bgcolor !== 'transparent') document.getElementById('bgcolor').value = cfg.bgcolor;
+      if (cfg.duration) document.getElementById('duration').value = cfg.duration;
+      if (cfg.fps) document.getElementById('fps').value = cfg.fps;
+      if (cfg.width && cfg.height) document.getElementById('resolution').value = `${cfg.width}x${cfg.height}`;
+      if (cfg.speed) speedSlider.value = cfg.speed;
+      if (cfg.density) densitySlider.value = Math.round(cfg.density * 100);
+      if (cfg.scale) scaleSlider.value = Math.round(cfg.scale * 100);
+      if (cfg.bitrate) bitrateSlider.value = cfg.bitrate;
+      transparentBg.checked = cfg.bgcolor === 'transparent';
+      updateSliders();
+      saveSettings();
+      startPreview();
+      showToast('Preset berhasil dimuat');
+      log('Preset berhasil dimuat');
+    } catch (err) {
+      showToast('Gagal membaca file JSON');
+      log('Gagal membaca preset JSON');
+    }
+  };
+  reader.readAsText(file);
+});
+
+updateSliders();
+loadSettings();
+updateDash();
+window.addEventListener('load', () => {
+  startPreview();
+  renderBatchList();
+  log('El-Kirom Motion Studio v1.3 siap.');
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.log('SW gagal:', err));
+  });
+}
+</script>
+</body>
+</html>
