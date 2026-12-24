@@ -3,196 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>El-Kirom Community - Motion Studio v1.3</title>
+<title>El-Kirom Community - Motion Studio v1.4</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="icon-192.png">
 <style>
   * { box-sizing: border-box; }
-  body {
-    margin: 0; font-family: system-ui, -apple-system, sans-serif;
-    background: #0b1020; color: #e6edf7;
-    display: flex; flex-direction: column; min-height: 100vh;
-  }
-  header {
-    padding: 12px 16px; background: #10172a;
-    display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid #1e2a44;
-    position: sticky; top: 0; z-index: 20;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .brand svg { width: 34px; height: 34px; }
-  header h1 { font-size: 15px; margin: 0; color: #6ea8ff; letter-spacing: 0.5px; }
-  header span { font-size: 11px; color: #7f8fa6; display: block; }
-
-  .mode-tabs {
-    display: flex; gap: 8px; padding: 10px 16px; background: #0e1526;
-    border-bottom: 1px solid #1e2a44; overflow-x: auto;
-  }
-  .mode-tabs button {
-    flex: 0 0 auto; padding: 8px 14px; border-radius: 20px;
-    border: 1px solid #1e2a44; background: #10172a; color: #9fb0c8;
-    font-size: 12px; cursor: pointer;
-  }
-  .mode-tabs button.active {
-    background: #2f6bff; color: #fff; border-color: #2f6bff;
-  }
-
-  main {
-    flex: 1; display: grid; grid-template-columns: 1fr; gap: 12px;
-    padding: 12px; max-width: 1300px; margin: 0 auto; width: 100%;
-  }
-  @media (min-width: 900px) {
-    main { grid-template-columns: 360px 1fr; }
-  }
-
-  .col { display: flex; flex-direction: column; gap: 12px; }
-
-  .panel {
-    background: #111a2e; border: 1px solid #1e2a44;
-    border-radius: 12px; padding: 12px;
-  }
-  .panel h2 {
-    font-size: 12px; margin: 0 0 10px; color: #6ea8ff;
-    text-transform: uppercase; letter-spacing: 1px;
-  }
-
-  label {
-    display: block; font-size: 11px; color: #8da0ba; margin: 8px 0 4px;
-  }
-  select, input[type="range"], input[type="number"], input[type="text"], textarea {
-    width: 100%; padding: 8px; border-radius: 6px;
-    border: 1px solid #24314d; background: #0b1020; color: #e6edf7;
-    font-size: 13px;
-  }
-  textarea { resize: vertical; min-height: 56px; }
-  input[type="color"] {
-    width: 100%; height: 34px; border: none; border-radius: 6px;
-    background: transparent; cursor: pointer;
-  }
-  .row { display: flex; gap: 8px; }
-  .row > div { flex: 1; }
-
-  .dropzone {
-    border: 1.5px dashed #2f6bff; border-radius: 12px;
-    background: #0d1424; padding: 28px 16px; text-align: center;
-    color: #b7c6dd; font-size: 13px;
-  }
-  .dropzone strong { color: #6ea8ff; }
-  .dropzone .btn-tambah {
-    display: inline-block; margin-top: 10px; padding: 10px 18px;
-    background: #2f6bff; color: #fff; border-radius: 8px; cursor: pointer;
-    font-weight: 600; font-size: 13px;
-  }
-
-  canvas {
-    width: 100%; height: auto; border-radius: 10px;
-    background: #050914; border: 1px solid #1e2a44; display: block;
-  }
-  .status {
-    font-size: 12px; color: #8da0ba; margin-top: 8px; min-height: 16px;
-  }
-  .status.ok { color: #22c55e; }
-  .status.err { color: #ef4444; }
-
-  button.primary {
-    width: 100%; padding: 12px; border: none; border-radius: 8px;
-    font-size: 14px; font-weight: 700; cursor: pointer;
-    background: linear-gradient(90deg, #2f6bff, #4f8cff);
-    color: #fff; margin-top: 10px;
-  }
-  button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
-  button.secondary {
-    width: 100%; padding: 10px; border-radius: 8px;
-    background: transparent; color: #6ea8ff;
-    border: 1px solid #2f6bff; font-size: 13px; cursor: pointer;
-    margin-top: 8px;
-  }
-  button.danger {
-    width: 100%; padding: 10px; border-radius: 8px;
-    background: #ef4444; color: #fff; border: none;
-    font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px;
-  }
-  button.warn {
-    width: 100%; padding: 10px; border-radius: 8px;
-    background: #f59e0b; color: #0b1020; border: none;
-    font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px;
-  }
-
-  .batch-controls {
-    display: flex; gap: 8px; margin-top: 10px;
-  }
-  .batch-controls button { flex: 1; margin-top: 0; }
-
-  .batch-list {
-    max-height: 150px; overflow-y: auto; border: 1px solid #24314d;
-    border-radius: 8px; padding: 6px; margin-top: 8px; background: #0b1020;
-  }
-  .batch-item {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 12px; padding: 6px 4px; border-bottom: 1px solid #1e2a44;
-  }
-  .batch-item:last-child { border-bottom: none; }
-  .batch-item button {
-    width: auto; padding: 2px 8px; margin: 0; font-size: 11px;
-    background: #ef4444; color: #fff; border-radius: 4px; border: none;
-  }
-
-  .progress {
-    width: 100%; height: 8px; background: #0b1020;
-    border-radius: 4px; margin-top: 8px; overflow: hidden;
-    border: 1px solid #24314d;
-  }
-  .progress > div {
-    height: 100%; width: 0%; background: linear-gradient(90deg, #2f6bff, #22c55e);
-    transition: width 0.2s;
-  }
-
-  .dash {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px;
-  }
-  .dash-card {
-    background: #0b1020; border: 1px solid #24314d;
-    border-radius: 8px; padding: 8px; text-align: center;
-  }
-  .dash-card .label { font-size: 10px; color: #7f8fa6; }
-  .dash-card .val { font-size: 18px; font-weight: 700; margin-top: 4px; }
-  .val.blue { color: #6ea8ff; }
-  .val.green { color: #22c55e; }
-  .val.red { color: #ef4444; }
-  .val.yellow { color: #f59e0b; }
-
-  .log {
-    background: #050914; border: 1px solid #24314d; border-radius: 8px;
-    padding: 8px; font-family: monospace; font-size: 11px;
-    color: #8da0ba; max-height: 120px; overflow-y: auto; margin-top: 8px;
-  }
-  .platforms {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
-  }
-  .platforms span {
-    font-size: 11px; padding: 4px 8px; border-radius: 12px;
-    background: #0b1020; border: 1px solid #24314d; color: #8da0ba;
-  }
-  .help-text {
-    font-size: 12px; color: #9fb0c8; line-height: 1.55;
-  }
-  .help-text code {
-    background: #0b1020; padding: 2px 6px; border-radius: 4px; color: #6ea8ff;
-  }
-  .toast {
-    position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%);
-    background: #10172a; color: #e6edf7; border: 1px solid #2f6bff;
-    padding: 10px 16px; border-radius: 20px; font-size: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    opacity: 0; transition: opacity 0.3s; z-index: 999; pointer-events: none;
-  }
-  .toast.show { opacity: 1; }
-  .hidden { display: none !important; }
+  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#0b1020; color:#e6edf7; display:flex; flex-direction:column; min-height:100vh; }
+  header { padding:12px 16px; background:#10172a; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e2a44; position:sticky; top:0; z-index:20; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand svg { width:34px; height:34px; }
+  header h1 { font-size:15px; margin:0; color:#6ea8ff; letter-spacing:.5px; }
+  header span { font-size:11px; color:#7f8fa6; display:block; }
+  .mode-tabs { display:flex; gap:8px; padding:10px 16px; background:#0e1526; border-bottom:1px solid #1e2a44; overflow-x:auto; }
+  .mode-tabs button { flex:0 0 auto; padding:8px 14px; border-radius:20px; border:1px solid #1e2a44; background:#10172a; color:#9fb0c8; font-size:12px; cursor:pointer; }
+  .mode-tabs button.active { background:#2f6bff; color:#fff; border-color:#2f6bff; }
+  main { flex:1; display:grid; grid-template-columns:1fr; gap:12px; padding:12px; max-width:1300px; margin:0 auto; width:100%; }
+  @media (min-width:900px) { main { grid-template-columns:360px 1fr; } }
+  .col { display:flex; flex-direction:column; gap:12px; }
+  .panel { background:#111a2e; border:1px solid #1e2a44; border-radius:12px; padding:12px; }
+  .panel h2 { font-size:12px; margin:0 0 10px; color:#6ea8ff; text-transform:uppercase; letter-spacing:1px; }
+  label { display:block; font-size:11px; color:#8da0ba; margin:8px 0 4px; }
+  select, input[type="range"], input[type="number"], input[type="text"], textarea { width:100%; padding:8px; border-radius:6px; border:1px solid #24314d; background:#0b1020; color:#e6edf7; font-size:13px; }
+  textarea { resize:vertical; min-height:56px; }
+  input[type="color"] { width:100%; height:34px; border:none; border-radius:6px; background:transparent; cursor:pointer; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  .dropzone { border:1.5px dashed #2f6bff; border-radius:12px; background:#0d1424; padding:18px 14px; text-align:center; color:#b7c6dd; font-size:12px; }
+  .dropzone strong { color:#6ea8ff; }
+  canvas { width:100%; height:auto; border-radius:10px; background:#050914; border:1px solid #1e2a44; display:block; }
+  .status { font-size:12px; color:#8da0ba; margin-top:8px; min-height:16px; }
+  .status.ok { color:#22c55e; } .status.err { color:#ef4444; }
+  button.primary { width:100%; padding:12px; border:none; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; background:linear-gradient(90deg,#2f6bff,#4f8cff); color:#fff; margin-top:10px; }
+  button.primary:disabled { opacity:.5; cursor:not-allowed; }
+  button.secondary { width:100%; padding:10px; border-radius:8px; background:transparent; color:#6ea8ff; border:1px solid #2f6bff; font-size:13px; cursor:pointer; margin-top:8px; }
+  button.danger { width:100%; padding:10px; border-radius:8px; background:#ef4444; color:#fff; border:none; font-size:13px; font-weight:600; cursor:pointer; margin-top:8px; }
+  button.warn { width:100%; padding:10px; border-radius:8px; background:#f59e0b; color:#0b1020; border:none; font-size:13px; font-weight:600; cursor:pointer; margin-top:8px; }
+  .batch-controls { display:flex; gap:8px; margin-top:10px; } .batch-controls button { flex:1; margin-top:0; }
+  .batch-list { max-height:150px; overflow-y:auto; border:1px solid #24314d; border-radius:8px; padding:6px; margin-top:8px; background:#0b1020; }
+  .batch-item { display:flex; justify-content:space-between; align-items:center; font-size:12px; padding:6px 4px; border-bottom:1px solid #1e2a44; }
+  .batch-item:last-child { border-bottom:none; }
+  .batch-item button { width:auto; padding:2px 8px; margin:0; font-size:11px; background:#ef4444; color:#fff; border-radius:4px; border:none; }
+  .progress { width:100%; height:8px; background:#0b1020; border-radius:4px; margin-top:8px; overflow:hidden; border:1px solid #24314d; }
+  .progress > div { height:100%; width:0%; background:linear-gradient(90deg,#2f6bff,#22c55e); transition:width .2s; }
+  .dash { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px; }
+  .dash-card { background:#0b1020; border:1px solid #24314d; border-radius:8px; padding:8px; text-align:center; }
+  .dash-card .label { font-size:10px; color:#7f8fa6; }
+  .dash-card .val { font-size:18px; font-weight:700; margin-top:4px; }
+  .val.blue{color:#6ea8ff}.val.green{color:#22c55e}.val.red{color:#ef4444}.val.yellow{color:#f59e0b}
+  .log { background:#050914; border:1px solid #24314d; border-radius:8px; padding:8px; font-family:monospace; font-size:11px; color:#8da0ba; max-height:120px; overflow-y:auto; margin-top:8px; }
+  .platforms { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .platforms span { font-size:11px; padding:4px 8px; border-radius:12px; background:#0b1020; border:1px solid #24314d; color:#8da0ba; }
+  .help-text { font-size:12px; color:#9fb0c8; line-height:1.55; }
+  .help-text code { background:#0b1020; padding:2px 6px; border-radius:4px; color:#6ea8ff; }
+  .toast { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:#10172a; color:#e6edf7; border:1px solid #2f6bff; padding:10px 16px; border-radius:20px; font-size:12px; box-shadow:0 4px 12px rgba(0,0,0,.5); opacity:0; transition:opacity .3s; z-index:999; pointer-events:none; }
+  .toast.show { opacity:1; }
+  .hidden { display:none !important; }
+  .hist-item { display:flex; justify-content:space-between; align-items:center; font-size:12px; padding:6px 4px; border-bottom:1px solid #1e2a44; }
+  .hist-item:last-child { border-bottom:none; }
+  .hist-item button { width:auto; padding:2px 8px; margin:0 0 0 4px; font-size:11px; border-radius:4px; border:none; cursor:pointer; }
+  .hist-item .load { background:#2f6bff; color:#fff; }
+  .hist-item .del { background:#ef4444; color:#fff; }
 </style>
 </head>
 <body>
-
 <header>
   <div class="brand">
     <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
@@ -201,7 +74,7 @@
     </svg>
     <div>
       <h1>EL-KIROM COMMUNITY</h1>
-      <span>Motion Studio v1.3 — Pro Dark UI</span>
+      <span>Motion Studio v1.4 — Hybrid &amp; Final</span>
     </div>
   </div>
 </header>
@@ -211,11 +84,11 @@
   <button data-mode="batch">Batch</button>
   <button data-mode="metadata">Metadata</button>
   <button data-mode="preset">Preset</button>
+  <button data-mode="brief">AI Brief Lite</button>
   <button data-mode="help">Bantuan</button>
 </div>
 
 <main>
-  <!-- LEFT COLUMN -->
   <div class="col">
     <div class="panel" id="panel-motion-left">
       <h2>Template &amp; Warna</h2>
@@ -232,47 +105,33 @@
       <label>Template</label>
       <select id="template">
         <optgroup label="Geometri">
-          <option value="isogrid">Isometric Grid</option>
-          <option value="cube">Cube Tumble</option>
-          <option value="diamond">Diamond Lattice</option>
-          <option value="triangle">Triangle Mosaic</option>
-          <option value="square">Square Spiral</option>
-          <option value="hexwave">Hexagon Wave</option>
+          <option value="isogrid">Isometric Grid</option><option value="cube">Cube Tumble</option>
+          <option value="diamond">Diamond Lattice</option><option value="triangle">Triangle Mosaic</option>
+          <option value="square">Square Spiral</option><option value="hexwave">Hexagon Wave</option>
         </optgroup>
         <optgroup label="Garis & Gelombang">
-          <option value="wavebar">Wave Bar</option>
-          <option value="stripes">Diagonal Stripes</option>
-          <option value="sine">Sine Lines</option>
-          <option value="radialburst">Radial Burst</option>
-          <option value="zigzag">Zigzag Flow</option>
-          <option value="ribbon">Ribbon Wave</option>
+          <option value="wavebar">Wave Bar</option><option value="stripes">Diagonal Stripes</option>
+          <option value="sine">Sine Lines</option><option value="radialburst">Radial Burst</option>
+          <option value="zigzag">Zigzag Flow</option><option value="ribbon">Ribbon Wave</option>
         </optgroup>
         <optgroup label="Titik & Partikel">
-          <option value="orbit">Orbit Nodes</option>
-          <option value="dotmatrix">Dot Matrix</option>
-          <option value="spiraldots">Spiral Dots</option>
-          <option value="starfield">Starfield</option>
-          <option value="vortex">Vortex Dots</option>
+          <option value="orbit">Orbit Nodes</option><option value="dotmatrix">Dot Matrix</option>
+          <option value="spiraldots">Spiral Dots</option><option value="starfield">Starfield</option><option value="vortex">Vortex Dots</option>
         </optgroup>
         <optgroup label="Abstrak & Bentuk">
-          <option value="polystar">Polystar Berputar</option>
-          <option value="rings">Rings Trim</option>
-          <option value="gradpulse">Gradient Pulse</option>
-          <option value="concpulse">Concentric Pulse</option>
+          <option value="polystar">Polystar Berputar</option><option value="rings">Rings Trim</option>
+          <option value="gradpulse">Gradient Pulse</option><option value="concpulse">Concentric Pulse</option>
         </optgroup>
       </select>
-
       <div class="row">
         <div><label>Utama</label><input type="color" id="color1" value="#ffd60a"></div>
         <div><label>Aksen</label><input type="color" id="color2" value="#22c55e"></div>
         <div><label>Latar</label><input type="color" id="bgcolor" value="#0b3d2e"></div>
       </div>
-
       <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
         <input type="checkbox" id="transparentBg" style="width:auto;">
         <label for="transparentBg" style="margin:0;font-size:11px;">Background transparan (WebM alpha)</label>
       </div>
-
       <label>Kecepatan (<span id="speedVal">1.0</span>x)</label>
       <input type="range" id="speed" min="0.2" max="3" step="0.1" value="1">
       <label>Kepadatan (<span id="densityVal">50</span>%)</label>
@@ -285,36 +144,44 @@
     <div class="panel" id="panel-output">
       <h2>Output</h2>
       <div class="row">
-        <div><label>Durasi (s)</label><input type="number" id="duration" value="5" min="1" max="15"></div>
+        <div><label>Durasi (s)</label><input type="number" id="duration" value="5" min="1" max="20"></div>
         <div><label>FPS</label>
           <select id="fps"><option value="24">24</option><option value="30" selected>30</option><option value="60">60</option></select>
         </div>
       </div>
+      <label>Preset Kualitas</label>
+      <select id="qualityPreset">
+        <option value="draft">Draft</option>
+        <option value="standard" selected>Standard</option>
+        <option value="high">High</option>
+        <option value="ultra">Ultra</option>
+      </select>
       <label>Rasio / Resolusi</label>
       <select id="resolution">
         <option value="1280x720">16:9 — 720p cepat</option>
         <option value="1920x1080">16:9 — 1080p</option>
         <option value="3840x2160">16:9 — 4K berat</option>
+        <option value="2560x1080">21:9 — 2560×1080</option>
         <option value="720x1280">9:16 — 720p vertikal</option>
         <option value="1080x1920">9:16 — 1080p vertikal</option>
         <option value="1080x1080">1:1 — 1080 persegi</option>
         <option value="1080x1350">4:5 — 1080×1350</option>
       </select>
       <label>Bitrate (<span id="bitrateVal">12</span> Mbps)</label>
-      <input type="range" id="bitrate" min="2" max="60" step="1" value="12">
+      <input type="range" id="bitrate" min="2" max="80" step="1" value="12">
     </div>
   </div>
 
-  <!-- RIGHT COLUMN -->
   <div class="col">
     <div class="panel" id="panel-preview">
       <h2>Preview &amp; Aksi</h2>
-      <div class="dropzone" id="dropzone" style="margin-bottom:10px;">
+      <div class="dropzone" style="margin-bottom:10px;">
         <strong>El-Kirom Motion Engine</strong><br>
         <span style="font-size:12px;">Preview langsung di browser, tanpa upload server</span>
       </div>
       <canvas id="canvas" width="1280" height="720"></canvas>
       <div class="status" id="status">Siap.</div>
+      <div class="progress"><div id="renderProgress"></div></div>
       <button id="btnPreview" class="secondary">Preview</button>
       <button id="btnRender" class="primary">Render &amp; Download WebM</button>
     </div>
@@ -345,820 +212,489 @@
 
 <div class="panel" id="panel-metadata" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
   <h2>Metadata CSV</h2>
-  <label>Judul</label>
-  <input type="text" id="metaTitle" value="Abstract Motion Background">
-  <label>Deskripsi</label>
-  <textarea id="metaDesc">Seamless loop abstract motion background, 4K.</textarea>
-  <label>Keywords (pisah koma)</label>
-  <textarea id="metaKeywords">abstract, background, motion, loop, seamless, 4k, corporate, green screen</textarea>
+  <label>Judul</label><input type="text" id="metaTitle" value="Abstract Motion Background">
+  <label>Deskripsi</label><textarea id="metaDesc">Seamless loop abstract motion background, 4K.</textarea>
+  <label>Keywords (pisah koma)</label><textarea id="metaKeywords">abstract, background, motion, loop, seamless, 4k, corporate, green screen</textarea>
   <button id="btnDownloadCSV" class="secondary">Download CSV (Adobe Stock)</button>
   <button id="btnDownloadCSV2" class="secondary">Download CSV (Shutterstock)</button>
+  <button id="btnDownloadCSV3" class="secondary">Download CSV (6 Platform)</button>
   <div class="platforms">
     <span>Adobe Stock</span><span>Shutterstock</span><span>Freepik</span><span>123RF</span><span>Vecteezy</span><span>Pond5</span>
   </div>
 </div>
 
 <div class="panel" id="panel-preset" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
-  <h2>Preset Project</h2>
+  <h2>Preset &amp; History</h2>
   <button id="btnSavePreset" class="secondary">Simpan Preset ke JSON</button>
   <input type="file" id="importPreset" accept=".json" style="margin-top:8px;">
+  <h2 style="margin-top:16px;">History 30 Project</h2>
+  <div class="batch-list" id="historyList"></div>
+  <button id="btnClearHistory" class="danger">Hapus Semua History</button>
+</div>
+
+<div class="panel" id="panel-brief" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
+  <h2>AI Brief Lite (Offline)</h2>
+  <label>Brief / Ide Animasi</label>
+  <textarea id="briefInput" placeholder="Contoh: skincare minimal hijau lambat 9:16 6 detik"></textarea>
+  <label>Preset Brief Instan</label>
+  <select id="briefPreset">
+    <option value="">-- pilih --</option>
+    <option value="skincare">Skincare Editorial</option>
+    <option value="cyber">Cyber Security</option>
+    <option value="product">Product Launch</option>
+    <option value="newyear">New Year 2027</option>
+  </select>
+  <button id="btnGenerateBrief" class="primary">Generate Preset dari Brief</button>
+  <div class="status" id="briefStatus"></div>
 </div>
 
 <div class="panel" id="panel-help" style="max-width:1300px;margin:0 auto 12px;width:calc(100% - 24px);display:none;">
   <h2>Bantuan</h2>
   <div class="help-text">
-    <p><b>Motion:</b> pilih template &amp; warna di kiri, atur output, klik <code>Preview</code> lalu <code>Render &amp; Download WebM</code>.</p>
-    <p><b>Batch:</b> tambahkan beberapa kombinasi, lalu klik <code>Mulai Generate</code>. Bisa Pause/Resume/Stop.</p>
-    <p><b>Metadata:</b> isi judul, deskripsi, keyword, unduh CSV untuk Adobe Stock/Shutterstock.</p>
-    <p><b>Preset:</b> simpan pengaturan sebagai JSON, lalu muat lagi kapan pun.</p>
-    <p><b>Catatan:</b> WebM transparan tergantung dukungan browser. 4K/60fps disarankan di laptop.</p>
+    <p><b>Motion:</b> pilih template &amp; warna, atur output, klik <code>Preview</code> lalu <code>Render &amp; Download WebM</code>.</p>
+    <p><b>Batch:</b> tambah kombinasi, klik <code>Mulai Generate</code>. Bisa Pause/Resume/Stop.</p>
+    <p><b>Metadata:</b> isi judul/deskripsi/keyword, unduh CSV 2 platform atau 6 platform.</p>
+    <p><b>Preset:</b> simpan/muat JSON + history 30 project terakhir.</p>
+    <p><b>AI Brief Lite:</b> ketik ide atau pilih preset brief, aplikasi otomatis mengatur template/warna/speed/ratio/durasi.</p>
+    <p><b>Catatan:</b> WebM transparan tergantung browser. 4K/60fps disarankan di laptop. Mode hybrid: online ambil versi terbaru, offline tetap jalan.</p>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-const statusEl = document.getElementById('status');
-const btnPreview = document.getElementById('btnPreview');
-const btnRender = document.getElementById('btnRender');
-const speedSlider = document.getElementById('speed');
-const densitySlider = document.getElementById('density');
-const scaleSlider = document.getElementById('scale');
-const speedVal = document.getElementById('speedVal');
-const densityVal = document.getElementById('densityVal');
-const scaleVal = document.getElementById('scaleVal');
-const bitrateSlider = document.getElementById('bitrate');
-const bitrateVal = document.getElementById('bitrateVal');
-const transparentBg = document.getElementById('transparentBg');
-const stylePreset = document.getElementById('stylePreset');
-const toastEl = document.getElementById('toast');
-const logBox = document.getElementById('logBox');
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+const statusEl=document.getElementById('status'),btnPreview=document.getElementById('btnPreview'),btnRender=document.getElementById('btnRender');
+const speedSlider=document.getElementById('speed'),densitySlider=document.getElementById('density'),scaleSlider=document.getElementById('scale');
+const speedVal=document.getElementById('speedVal'),densityVal=document.getElementById('densityVal'),scaleVal=document.getElementById('scaleVal');
+const bitrateSlider=document.getElementById('bitrate'),bitrateVal=document.getElementById('bitrateVal');
+const transparentBg=document.getElementById('transparentBg'),stylePreset=document.getElementById('stylePreset');
+const toastEl=document.getElementById('toast'),logBox=document.getElementById('logBox'),renderProgress=document.getElementById('renderProgress');
 
-let animId = null;
-let startTime = 0;
-let batchQueue = [];
-let batchRunning = false;
-let batchPaused = false;
-let batchAbort = false;
-let batchStats = { total: 0, processed: 0, success: 0, fail: 0, remain: 0 };
-const TAU = Math.PI * 2;
+let animId=null,startTime=0,batchQueue=[],batchRunning=false,batchPaused=false,batchAbort=false,renderBusy=false;
+let batchStats={total:0,processed:0,success:0,fail:0,remain:0};
+const TAU=Math.PI*2;
 
-function showToast(msg) {
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2500);
-}
+function showToast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(showToast._t);showToast._t=setTimeout(()=>toastEl.classList.remove('show'),2500);}
+function log(m){const d=document.createElement('div');d.textContent=`[${new Date().toTimeString().slice(0,8)}] ${m}`;logBox.appendChild(d);logBox.scrollTop=logBox.scrollHeight;}
+function setStatus(m,t=''){statusEl.textContent=m;statusEl.className='status '+t;}
+function updateSliders(){speedVal.textContent=parseFloat(speedSlider.value).toFixed(1);densityVal.textContent=densitySlider.value;scaleVal.textContent=scaleSlider.value;bitrateVal.textContent=bitrateSlider.value;}
+[speedSlider,densitySlider,scaleSlider,bitrateSlider].forEach(s=>s.addEventListener('input',updateSliders));
 
-function log(msg) {
-  const line = document.createElement('div');
-  const now = new Date();
-  const t = now.toTimeString().slice(0, 8);
-  line.textContent = `[${t}] ${msg}`;
-  logBox.appendChild(line);
-  logBox.scrollTop = logBox.scrollHeight;
-}
-
-function setStatus(msg, type = '') {
-  statusEl.textContent = msg;
-  statusEl.className = 'status ' + type;
-}
-
-function updateSliders() {
-  speedVal.textContent = parseFloat(speedSlider.value).toFixed(1);
-  densityVal.textContent = densitySlider.value;
-  scaleVal.textContent = scaleSlider.value;
-  bitrateVal.textContent = bitrateSlider.value;
-}
-
-speedSlider.addEventListener('input', updateSliders);
-densitySlider.addEventListener('input', updateSliders);
-scaleSlider.addEventListener('input', updateSliders);
-bitrateSlider.addEventListener('input', updateSliders);
-
-// MODE TABS
-document.querySelectorAll('.mode-tabs button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.mode-tabs button').forEach(b => b.classList.remove('active'));
+document.querySelectorAll('.mode-tabs button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.mode-tabs button').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
-    const mode = btn.dataset.mode;
-
-    document.getElementById('panel-metadata').style.display = (mode === 'metadata') ? 'block' : 'none';
-    document.getElementById('panel-preset').style.display = (mode === 'preset') ? 'block' : 'none';
-    document.getElementById('panel-help').style.display = (mode === 'help') ? 'block' : 'none';
-
-    document.getElementById('panel-motion-left').classList.toggle('hidden', mode === 'metadata' || mode === 'preset' || mode === 'help');
-    document.getElementById('panel-output').classList.toggle('hidden', mode === 'metadata' || mode === 'preset' || mode === 'help');
-    document.getElementById('panel-preview').classList.toggle('hidden', mode === 'metadata' || mode === 'preset' || mode === 'help');
-    document.getElementById('panel-batch-right').classList.toggle('hidden', mode === 'metadata' || mode === 'preset' || mode === 'help');
-
-    if (mode === 'motion') startPreview();
+    const m=btn.dataset.mode;
+    ['metadata','preset','brief','help'].forEach(k=>document.getElementById('panel-'+k).style.display=(m===k)?'block':'none');
+    const hideMain=['metadata','preset','brief','help'].includes(m);
+    ['panel-motion-left','panel-output','panel-preview','panel-batch-right'].forEach(id=>document.getElementById(id).classList.toggle('hidden',hideMain));
+    if(m==='motion')startPreview();
+    if(m==='preset')renderHistory();
   });
 });
 
-const STYLE_PRESETS = {
-  minimal: { color1: '#ffffff', color2: '#a7d7c5', bgcolor: '#0b3d2e', speed: 0.8, density: 30, scale: 90 },
-  bold: { color1: '#ffd60a', color2: '#ff6b6b', bgcolor: '#0b3d2e', speed: 1.5, density: 80, scale: 110 },
-  neon: { color1: '#00ffe0', color2: '#ff00e0', bgcolor: '#050510', speed: 1.8, density: 70, scale: 100 },
-  corporate: { color1: '#00a8e8', color2: '#ffffff', bgcolor: '#0f2744', speed: 1, density: 50, scale: 100 },
-  greenscreen: { color1: '#ffffff', color2: '#000000', bgcolor: '#00ff00', speed: 1, density: 50, scale: 100 },
-  dark: { color1: '#ffd60a', color2: '#8892b0', bgcolor: '#020c1b', speed: 0.7, density: 40, scale: 95 }
+const STYLE_PRESETS={
+  minimal:{color1:'#ffffff',color2:'#a7d7c5',bgcolor:'#0b3d2e',speed:.8,density:30,scale:90},
+  bold:{color1:'#ffd60a',color2:'#ff6b6b',bgcolor:'#0b3d2e',speed:1.5,density:80,scale:110},
+  neon:{color1:'#00ffe0',color2:'#ff00e0',bgcolor:'#050510',speed:1.8,density:70,scale:100},
+  corporate:{color1:'#00a8e8',color2:'#ffffff',bgcolor:'#0f2744',speed:1,density:50,scale:100},
+  greenscreen:{color1:'#ffffff',color2:'#000000',bgcolor:'#00ff00',speed:1,density:50,scale:100},
+  dark:{color1:'#ffd60a',color2:'#8892b0',bgcolor:'#020c1b',speed:.7,density:40,scale:95}
 };
-
-stylePreset.addEventListener('change', () => {
-  const p = STYLE_PRESETS[stylePreset.value];
-  if (!p) return;
-  document.getElementById('color1').value = p.color1;
-  document.getElementById('color2').value = p.color2;
-  document.getElementById('bgcolor').value = p.bgcolor;
-  speedSlider.value = p.speed;
-  densitySlider.value = p.density;
-  scaleSlider.value = p.scale;
-  updateSliders();
-  saveSettings();
-  startPreview();
-  showToast('Preset gaya diterapkan');
+stylePreset.addEventListener('change',()=>{
+  const p=STYLE_PRESETS[stylePreset.value];if(!p)return;
+  document.getElementById('color1').value=p.color1;
+  document.getElementById('color2').value=p.color2;
+  document.getElementById('bgcolor').value=p.bgcolor;
+  speedSlider.value=p.speed;densitySlider.value=p.density;scaleSlider.value=p.scale;
+  updateSliders();saveSettings();startPreview();showToast('Preset gaya diterapkan');
 });
 
-function getConfig() {
-  const [w, h] = document.getElementById('resolution').value.split('x').map(Number);
-  return {
-    template: document.getElementById('template').value,
-    color1: document.getElementById('color1').value,
-    color2: document.getElementById('color2').value,
-    bgcolor: transparentBg.checked ? 'transparent' : document.getElementById('bgcolor').value,
-    duration: parseFloat(document.getElementById('duration').value) || 5,
-    fps: parseInt(document.getElementById('fps').value) || 30,
-    width: w,
-    height: h,
-    speed: parseFloat(speedSlider.value) || 1,
-    density: parseFloat(densitySlider.value) / 100 || 0.5,
-    scale: parseFloat(scaleSlider.value) / 100 || 1,
-    bitrate: parseInt(bitrateSlider.value) || 12
+document.getElementById('qualityPreset').addEventListener('change',e=>{
+  const q=e.target.value;
+  const map={draft:{b:4,fps:'24'},standard:{b:12,fps:'30'},high:{b:30,fps:'30'},ultra:{b:60,fps:'60'}};
+  const v=map[q];if(v){bitrateSlider.value=v.b;document.getElementById('fps').value=v.fps;updateSliders();}
+});
+
+function getConfig(){
+  const [w,h]=document.getElementById('resolution').value.split('x').map(Number);
+  return{
+    template:document.getElementById('template').value,
+    color1:document.getElementById('color1').value,
+    color2:document.getElementById('color2').value,
+    bgcolor:transparentBg.checked?'transparent':document.getElementById('bgcolor').value,
+    duration:parseFloat(document.getElementById('duration').value)||5,
+    fps:parseInt(document.getElementById('fps').value)||30,
+    width:w,height:h,
+    speed:parseFloat(speedSlider.value)||1,
+    density:parseFloat(densitySlider.value)/100||.5,
+    scale:parseFloat(scaleSlider.value)/100||1,
+    bitrate:parseInt(bitrateSlider.value)||12
   };
 }
-
-function saveSettings() {
-  const cfg = getConfig();
-  const settings = {
-    template: cfg.template, color1: cfg.color1, color2: cfg.color2,
-    bgcolor: document.getElementById('bgcolor').value,
-    duration: cfg.duration, fps: cfg.fps,
-    resolution: document.getElementById('resolution').value,
-    speed: cfg.speed, density: densitySlider.value, scale: scaleSlider.value,
-    transparent: transparentBg.checked, bitrate: cfg.bitrate, stylePreset: stylePreset.value
-  };
-  try { localStorage.setItem('elkirom_settings', JSON.stringify(settings)); } catch (e) {}
+function saveSettings(){
+  const cfg=getConfig();
+  try{localStorage.setItem('elkirom_settings',JSON.stringify({
+    template:cfg.template,color1:cfg.color1,color2:cfg.color2,
+    bgcolor:document.getElementById('bgcolor').value,
+    duration:cfg.duration,fps:cfg.fps,
+    resolution:document.getElementById('resolution').value,
+    speed:cfg.speed,density:densitySlider.value,scale:scaleSlider.value,
+    transparent:transparentBg.checked,bitrate:cfg.bitrate,stylePreset:stylePreset.value
+  }));}catch(e){}
+  try{localStorage.setItem('elkirom_meta',JSON.stringify({
+    title:document.getElementById('metaTitle').value,
+    desc:document.getElementById('metaDesc').value,
+    kw:document.getElementById('metaKeywords').value
+  }));}catch(e){}
 }
-
-function loadSettings() {
-  try {
-    const raw = localStorage.getItem('elkirom_settings');
-    if (!raw) return;
-    const s = JSON.parse(raw);
-    if (s.template) document.getElementById('template').value = s.template;
-    if (s.color1) document.getElementById('color1').value = s.color1;
-    if (s.color2) document.getElementById('color2').value = s.color2;
-    if (s.bgcolor) document.getElementById('bgcolor').value = s.bgcolor;
-    if (s.duration) document.getElementById('duration').value = s.duration;
-    if (s.fps) document.getElementById('fps').value = s.fps;
-    if (s.resolution) document.getElementById('resolution').value = s.resolution;
-    if (s.speed) speedSlider.value = s.speed;
-    if (s.density) densitySlider.value = s.density;
-    if (s.scale) scaleSlider.value = s.scale;
-    if (s.transparent !== undefined) transparentBg.checked = s.transparent;
-    if (s.bitrate) bitrateSlider.value = s.bitrate;
-    if (s.stylePreset) stylePreset.value = s.stylePreset;
+function loadSettings(){
+  try{
+    const s=JSON.parse(localStorage.getItem('elkirom_settings')||'null');
+    if(s){
+      if(s.template)document.getElementById('template').value=s.template;
+      if(s.color1)document.getElementById('color1').value=s.color1;
+      if(s.color2)document.getElementById('color2').value=s.color2;
+      if(s.bgcolor)document.getElementById('bgcolor').value=s.bgcolor;
+      if(s.duration)document.getElementById('duration').value=s.duration;
+      if(s.fps)document.getElementById('fps').value=s.fps;
+      if(s.resolution)document.getElementById('resolution').value=s.resolution;
+      if(s.speed)speedSlider.value=s.speed;
+      if(s.density)densitySlider.value=s.density;
+      if(s.scale)scaleSlider.value=s.scale;
+      if(s.transparent!==undefined)transparentBg.checked=s.transparent;
+      if(s.bitrate)bitrateSlider.value=s.bitrate;
+      if(s.stylePreset)stylePreset.value=s.stylePreset;
+    }
+    const m=JSON.parse(localStorage.getItem('elkirom_meta')||'null');
+    if(m){
+      if(m.title)document.getElementById('metaTitle').value=m.title;
+      if(m.desc)document.getElementById('metaDesc').value=m.desc;
+      if(m.kw)document.getElementById('metaKeywords').value=m.kw;
+    }
     updateSliders();
-  } catch (e) {}
+  }catch(e){}
 }
 
-function randomChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-function randomColor() {
-  const letters = '0123456789ABCDEF';
-  let c = '#';
-  for (let i = 0; i < 6; i++) c += letters[Math.floor(Math.random() * 16)];
-  return c;
+function getHistory(){try{return JSON.parse(localStorage.getItem('elkirom_history')||'[]');}catch(e){return[];}}
+function pushHistory(cfg){const arr=getHistory();arr.unshift({...cfg,ts:Date.now()});if(arr.length>30)arr.length=30;localStorage.setItem('elkirom_history',JSON.stringify(arr));}
+function renderHistory(){
+  const el=document.getElementById('historyList');el.innerHTML='';
+  const arr=getHistory();
+  if(!arr.length){el.innerHTML='<div class="hist-item"><span>Belum ada history.</span></div>';return;}
+  arr.forEach((item,idx)=>{
+    const row=document.createElement('div');row.className='hist-item';
+    row.innerHTML=`<span>${idx+1}. ${item.template} — ${item.width}x${item.height}, ${item.duration}s</span>`;
+    const load=document.createElement('button');load.textContent='Load';load.className='load';
+    load.onclick=()=>{
+      document.getElementById('template').value=item.template;
+      document.getElementById('color1').value=item.color1;
+      document.getElementById('color2').value=item.color2;
+      document.getElementById('bgcolor').value=item.bgcolor==='transparent'?'#0b3d2e':item.bgcolor;
+      transparentBg.checked=item.bgcolor==='transparent';
+      document.getElementById('duration').value=item.duration;
+      document.getElementById('fps').value=item.fps;
+      document.getElementById('resolution').value=`${item.width}x${item.height}`;
+      speedSlider.value=item.speed;densitySlider.value=Math.round(item.density*100);scaleSlider.value=Math.round(item.scale*100);bitrateSlider.value=item.bitrate||12;
+      updateSliders();saveSettings();startPreview();showToast('History dimuat');
+    };
+    const del=document.createElement('button');del.textContent='Hapus';del.className='del';
+    del.onclick=()=>{const a=getHistory();a.splice(idx,1);localStorage.setItem('elkirom_history',JSON.stringify(a));renderHistory();};
+    row.appendChild(load);row.appendChild(del);el.appendChild(row);
+  });
 }
+document.getElementById('btnClearHistory').addEventListener('click',()=>{localStorage.removeItem('elkirom_history');renderHistory();showToast('History dihapus');});
 
-document.getElementById('btnRandom').addEventListener('click', () => {
-  const templates = Array.from(document.getElementById('template').options).map(o => o.value);
-  document.getElementById('template').value = randomChoice(templates);
-  document.getElementById('color1').value = randomColor();
-  document.getElementById('color2').value = randomColor();
-  document.getElementById('bgcolor').value = randomColor();
-  stylePreset.value = 'custom';
-  saveSettings();
-  startPreview();
-  showToast('Template & warna diacak');
+function randomChoice(a){return a[Math.floor(Math.random()*a.length)];}
+function randomColor(){const l='0123456789ABCDEF';let c='#';for(let i=0;i<6;i++)c+=l[Math.floor(Math.random()*16)];return c;}
+document.getElementById('btnRandom').addEventListener('click',()=>{
+  const t=Array.from(document.getElementById('template').options).map(o=>o.value);
+  document.getElementById('template').value=randomChoice(t);
+  document.getElementById('color1').value=randomColor();
+  document.getElementById('color2').value=randomColor();
+  document.getElementById('bgcolor').value=randomColor();
+  stylePreset.value='custom';saveSettings();startPreview();showToast('Template & warna diacak');
 });
 
-function drawFrame(cfg, t) {
-  const { width: W, height: H, template, color1, color2, bgcolor, density, scale } = cfg;
-  const T = t * cfg.speed;
-  if (bgcolor === 'transparent') ctx.clearRect(0, 0, W, H);
-  else { ctx.fillStyle = bgcolor; ctx.fillRect(0, 0, W, H); }
-  const cx = W / 2, cy = H / 2;
-  const minDim = Math.min(W, H) * scale;
+// AI BRIEF LITE (offline)
+const BRIEF_PRESETS={
+  skincare:{template:'gradpulse',color1:'#ffd1dc',color2:'#ffffff',bgcolor:'#1b3a2f',speed:0.7,density:40,scale:95,width:1080,height:1350,duration:6},
+  cyber:{template:'isogrid',color1:'#00ffe0',color2:'#2f6bff',bgcolor:'#050b18',speed:1.4,density:70,scale:100,width:1920,height:1080,duration:8},
+  product:{template:'hexwave',color1:'#ffd60a',color2:'#ffffff',bgcolor:'#0b1020',speed:1.1,density:60,scale:100,width:1080,height:1080,duration:5},
+  newyear:{template:'polystar',color1:'#ffd60a',color2:'#ff6b6b',bgcolor:'#1a0b2e',speed:1.6,density:75,scale:105,width:1080,height:1920,duration:6}
+};
+function applyBriefPreset(p){
+  document.getElementById('template').value=p.template||'gradpulse';
+  document.getElementById('color1').value=p.color1||'#ffd60a';
+  document.getElementById('color2').value=p.color2||'#22c55e';
+  document.getElementById('bgcolor').value=p.bgcolor||'#0b3d2e';
+  transparentBg.checked=false;
+  speedSlider.value=p.speed??1;densitySlider.value=Math.round((p.density??0.5)*100);scaleSlider.value=Math.round((p.scale??1)*100);
+  if(p.width&&p.height){const v=`${p.width}x${p.height}`;const sel=document.getElementById('resolution');if([...sel.options].some(o=>o.value===v))sel.value=v;}
+  document.getElementById('duration').value=p.duration??5;
+  updateSliders();saveSettings();startPreview();
+}
+function parseBriefOffline(text){
+  const t=text.toLowerCase();
+  const p={};
+  const tplMap={grid:'isogrid',cube:'cube',diamond:'diamond',triangle:'triangle',square:'square',hex:'hexwave',bar:'wavebar',stripe:'stripes',sine:'sine',radial:'radialburst',zigzag:'zigzag',ribbon:'ribbon',orbit:'orbit',dot:'dotmatrix',spiral:'spiraldots',star:'starfield',vortex:'vortex',star2:'polystar',ring:'rings',gradient:'gradpulse',pulse:'concpulse'};
+  for(const k in tplMap){if(t.includes(k)){p.template=tplMap[k];break;}}
+  const colorMap={merah:'#ff3b30',biru:'#2f6bff',hijau:'#22c55e',kuning:'#ffd60a',putih:'#ffffff',pink:'#ff6b9a',ungu:'#8b5cf6',neon:'#00ffe0'};
+  for(const k in colorMap){if(t.includes(k)){p.color1=colorMap[k];break;}}
+  if(t.includes('lambat')||t.includes('slow'))p.speed=0.7;
+  if(t.includes('cepat')||t.includes('fast'))p.speed=1.6;
+  if(t.includes('minimal')){p.density=35;p.scale=90;}
+  if(t.includes('bold')||t.includes('tebal')){p.density=80;p.scale=110;}
+  if(t.includes('9:16')||t.includes('vertikal')||t.includes('reels')||t.includes('tiktok')){p.width=1080;p.height=1920;}
+  if(t.includes('1:1')||t.includes('persegi')){p.width=1080;p.height=1080;}
+  if(t.includes('16:9')){p.width=1920;p.height=1080;}
+  const m=t.match(/(\d+)\s*detik/);if(m)p.duration=parseInt(m[1]);
+  return p;
+}
+document.getElementById('briefPreset').addEventListener('change',e=>{
+  const k=e.target.value;if(!k)return;applyBriefPreset(BRIEF_PRESETS[k]);document.getElementById('briefStatus').textContent='Preset brief diterapkan.';
+});
+document.getElementById('btnGenerateBrief').addEventListener('click',()=>{
+  const text=document.getElementById('briefInput').value.trim();
+  if(!text){document.getElementById('briefStatus').textContent='Tulis brief dulu.';return;}
+  const p=parseBriefOffline(text);applyBriefPreset(p);document.getElementById('briefStatus').textContent='Preset dari brief diterapkan (offline).';showToast('Brief diproses');
+});
 
-  if (template === 'polystar') {
-    const count = Math.round(8 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const angle = T * TAU + (i / count) * TAU;
-      const orbitR = minDim * 0.22;
-      const x = cx + Math.cos(angle) * orbitR, y = cy + Math.sin(angle) * orbitR;
-      const r = minDim * 0.06 + Math.sin(T * TAU + i) * minDim * 0.015;
-      ctx.beginPath();
-      const points = 6;
-      for (let p = 0; p <= points * 2; p++) {
-        const a = (p / (points * 2)) * TAU + T * TAU * (i % 2 === 0 ? 1 : -1);
-        const rad = p % 2 === 0 ? r : r * 0.45;
-        const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
-        p === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
-      ctx.fill();
-    }
-  } else if (template === 'wavebar') {
-    const bars = Math.round(20 * density * 2);
-    const spacing = (W - W * 0.1) / bars;
-    for (let i = 0; i < bars; i++) {
-      const phase = (i / bars) * TAU;
-      const h = (0.3 + (Math.sin(T * TAU + phase) + 1) * 0.35) * H * scale;
-      const x = W * 0.05 + i * spacing + spacing * 0.22;
-      const w = spacing * 0.55;
-      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
-      ctx.beginPath();
-      const r = w * 0.4;
-      if (ctx.roundRect) ctx.roundRect(x, cy - h / 2, w, h, r);
-      else ctx.rect(x, cy - h / 2, w, h);
-      ctx.fill();
-    }
-  } else if (template === 'orbit') {
-    const nodes = Math.round(10 * density * 2);
-    for (let i = 0; i < nodes; i++) {
-      const radius = minDim * (0.12 + i * 0.035) * 0.9;
-      const dir = i % 2 === 0 ? 1 : -1;
-      const angle = T * TAU * dir + (i / nodes) * TAU;
-      const x = cx + Math.cos(angle) * radius, y = cy + Math.sin(angle) * radius;
-      const r = minDim * 0.018 + (i % 3) * minDim * 0.008;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
-      ctx.fillStyle = i % 2 === 0 ? color1 : color2; ctx.fill();
-    }
-  } else if (template === 'rings') {
-    const rings = Math.round(8 * density * 2);
-    for (let i = 1; i <= rings; i++) {
-      const radius = minDim * (0.08 + i * 0.045 * 0.7);
-      const dir = i % 2 === 0 ? 1 : -1;
-      const rotation = T * TAU * dir;
-      const arcLen = Math.PI * (0.5 + (i % 3) * 0.2);
-      ctx.beginPath(); ctx.arc(cx, cy, radius, rotation, rotation + arcLen);
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.012; ctx.lineCap = 'round'; ctx.stroke();
-    }
-  } else if (template === 'isogrid') {
-    const cell = minDim * 0.09;
-    const cols = Math.ceil(W / cell) + 2;
-    const rows = Math.ceil(H / (cell * 0.58)) + 2;
-    const offsetX = (T * cell * 2) % (cell * 2);
-    const offsetY = (T * cell * 1.16) % (cell * 1.16);
-    ctx.lineWidth = minDim * 0.004; ctx.strokeStyle = color1;
-    const step = Math.max(1, Math.round(1 / density));
-    for (let r = -2; r < rows; r += step) {
-      for (let c = -2; c < cols; c += step) {
-        const x = c * cell * 2 + ((r % 2) ? cell : 0) - offsetX;
-        const y = r * cell * 0.58 - offsetY;
-        const hw = cell * 0.5, hh = cell * 0.29;
-        ctx.beginPath();
-        ctx.moveTo(x, y - hh); ctx.lineTo(x + hw, y);
-        ctx.lineTo(x, y + hh); ctx.lineTo(x - hw, y);
-        ctx.closePath();
-        if ((r + c) % 3 === 0) { ctx.fillStyle = color2; ctx.globalAlpha = 0.25; ctx.fill(); ctx.globalAlpha = 1; }
-        ctx.stroke();
-      }
-    }
-  } else if (template === 'gradpulse') {
-    const grad = ctx.createRadialGradient(cx, cy, minDim * 0.02, cx, cy, minDim * (0.35 + Math.sin(T * TAU) * 0.08));
-    grad.addColorStop(0, color1); grad.addColorStop(1, 'transparent');
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-    for (let i = 0; i < 4; i++) {
-      const rr = minDim * (0.15 + i * 0.09) + Math.sin(T * TAU + i) * minDim * 0.02;
-      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU);
-      ctx.strokeStyle = i % 2 === 0 ? color2 : color1;
-      ctx.lineWidth = minDim * 0.006; ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
-    }
-  } else if (template === 'stripes') {
-    const stripeW = W * 0.06;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-Math.PI / 6);
-    const shift = (T * stripeW * 4) % (stripeW * 2);
-    const step = Math.max(1, Math.round(1 / density));
-    for (let x = -W; x < W; x += stripeW * 2 * step) {
-      ctx.fillStyle = ((Math.floor(x / stripeW) % 2) === 0) ? color1 : color2;
-      ctx.globalAlpha = 0.85; ctx.fillRect(x + shift, -H, stripeW, H * 2);
-    }
-    ctx.globalAlpha = 1; ctx.restore();
-  } else if (template === 'concpulse') {
-    const count = Math.round(6 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const phase = (T + i / count) % 1;
-      const r = minDim * 0.05 + phase * minDim * 0.45;
-      const alpha = 1 - phase;
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU);
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.globalAlpha = alpha; ctx.lineWidth = minDim * 0.012 * (1 - phase * 0.5);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'dotmatrix') {
-    const cols = Math.round(14 * density * 2);
-    const rows = Math.round(8 * density * 2);
-    const gapX = W / (cols + 1), gapY = H / (rows + 1);
-    for (let r = 1; r <= rows; r++) {
-      for (let c = 1; c <= cols; c++) {
-        const phase = (c / cols + r / rows) * 0.5;
-        const s = Math.sin(T * TAU + phase * TAU) * 0.5 + 0.5;
-        const radius = minDim * 0.012 + s * minDim * 0.022;
-        ctx.beginPath(); ctx.arc(c * gapX, r * gapY, radius, 0, TAU);
-        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
-        ctx.globalAlpha = 0.35 + s * 0.65; ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'hexwave') {
-    const radius = minDim * 0.09;
-    const cols = Math.ceil(W / (radius * 1.5)) + 2;
-    const rows = Math.ceil(H / (radius * 1.732)) + 2;
-    const step = Math.max(1, Math.round(1 / density));
-    for (let r = -1; r < rows; r += step) {
-      for (let c = -1; c < cols; c += step) {
-        const x = c * radius * 1.5;
-        const y = r * radius * 1.732 + (c % 2 ? radius * 0.866 : 0);
-        const dist = Math.hypot(x - cx, y - cy) / minDim;
-        const s = Math.sin(T * TAU - dist * 6) * 0.5 + 0.5;
-        const rad = radius * (0.55 + s * 0.35);
-        ctx.beginPath();
-        for (let p = 0; p < 6; p++) {
-          const a = (p / 6) * TAU;
-          const px = x + Math.cos(a) * rad, py = y + Math.sin(a) * rad;
-          p === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
-        ctx.globalAlpha = 0.25 + s * 0.55; ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'cube') {
-    const size = minDim * 0.12;
-    const cols = Math.ceil(W / (size * 2.2)) + 1;
-    const rows = Math.ceil(H / (size * 2.2)) + 1;
-    const step = Math.max(1, Math.round(1 / density));
-    for (let r = 0; r < rows; r += step) {
-      for (let c = 0; c < cols; c += step) {
-        const bx = c * size * 2.2 + size, by = r * size * 2.2 + size;
-        const phase = ((c + r) % 3) / 3;
-        const rot = Math.sin(T * TAU + phase * TAU) * 0.4;
-        const s = size * 0.7;
-        ctx.save(); ctx.translate(bx, by); ctx.rotate(rot);
-        ctx.fillStyle = color1; ctx.fillRect(-s / 2, -s / 2, s, s * 0.6);
-        ctx.fillStyle = color2; ctx.globalAlpha = 0.7;
-        ctx.fillRect(-s / 2, s * 0.1, s, s * 0.6);
-        ctx.globalAlpha = 1; ctx.restore();
-      }
-    }
-  } else if (template === 'diamond') {
-    const size = minDim * 0.07;
-    const cols = Math.ceil(W / (size * 1.6)) + 2;
-    const rows = Math.ceil(H / (size * 1.6)) + 2;
-    const off = (T * size * 2) % (size * 1.6);
-    const step = Math.max(1, Math.round(1 / density));
-    for (let r = -1; r < rows; r += step) {
-      for (let c = -1; c < cols; c += step) {
-        const x = c * size * 1.6 + (r % 2 ? size * 0.8 : 0) - off;
-        const y = r * size * 1.6;
-        const s = size * (0.5 + 0.2 * Math.sin(T * TAU + c + r));
-        ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y);
-        ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath();
-        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
-        ctx.globalAlpha = 0.5; ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'triangle') {
-    const size = minDim * 0.12;
-    const cols = Math.ceil(W / size) + 1;
-    const rows = Math.ceil(H / (size * 0.866)) + 1;
-    const step = Math.max(1, Math.round(1 / density));
-    for (let r = 0; r < rows; r += step) {
-      for (let c = 0; c < cols; c += step) {
-        const x = c * size + (r % 2 ? size / 2 : 0);
-        const y = r * size * 0.866;
-        const s = 0.3 + 0.2 * Math.sin(T * TAU + c * 0.5 + r * 0.5);
-        ctx.beginPath(); ctx.moveTo(x, y - size * s);
-        ctx.lineTo(x + size * s, y + size * s);
-        ctx.lineTo(x - size * s, y + size * s); ctx.closePath();
-        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
-        ctx.globalAlpha = 0.6; ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'square') {
-    const count = Math.round(8 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const s = minDim * (0.08 + i * 0.045) * (0.8 + 0.2 * Math.sin(T * TAU + i));
-      ctx.save(); ctx.translate(cx, cy);
-      ctx.rotate(T * TAU * (i % 2 === 0 ? 1 : -1) * 0.5 + i * 0.3);
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.008;
-      ctx.strokeRect(-s / 2, -s / 2, s, s); ctx.restore();
-    }
-  } else if (template === 'sine') {
-    const lines = Math.round(12 * density * 2);
-    for (let i = 0; i < lines; i++) {
-      const y0 = H * (0.1 + 0.8 * i / Math.max(1, lines - 1));
-      ctx.beginPath();
-      for (let x = 0; x <= W; x += W / 80) {
-        const y = y0 + Math.sin((x / W) * TAU * 3 + T * TAU + i) * minDim * 0.03;
-        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.004; ctx.stroke();
-    }
-  } else if (template === 'radialburst') {
-    const rays = Math.round(24 * density * 2);
-    for (let i = 0; i < rays; i++) {
-      const a = (i / rays) * TAU + T * TAU * (i % 2 === 0 ? 1 : -1) * 0.5;
-      const len = minDim * (0.2 + 0.2 * Math.abs(Math.sin(T * TAU + i)));
-      ctx.beginPath(); ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.004; ctx.stroke();
-    }
-  } else if (template === 'zigzag') {
-    const lines = Math.round(8 * density * 2);
-    for (let i = 0; i < lines; i++) {
-      const y0 = H * (0.1 + 0.8 * i / Math.max(1, lines - 1));
-      ctx.beginPath();
-      const seg = 12;
-      for (let x = 0; x <= seg; x++) {
-        const px = (x / seg) * W;
-        const py = y0 + (x % 2 === 0 ? -1 : 1) * minDim * 0.04 + Math.sin(T * TAU + i) * minDim * 0.02;
-        x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-      }
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.005; ctx.stroke();
-    }
-  } else if (template === 'ribbon') {
-    const count = Math.round(6 * density * 2);
-    for (let i = 0; i < count; i++) {
-      ctx.beginPath();
-      const yBase = H * (0.2 + 0.6 * i / Math.max(1, count - 1));
-      for (let x = 0; x <= W; x += W / 60) {
-        const y = yBase + Math.sin((x / W) * TAU * 2 + T * TAU + i) * minDim * 0.06;
-        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
-      ctx.lineWidth = minDim * 0.02; ctx.globalAlpha = 0.5; ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'spiraldots') {
-    const count = Math.round(60 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * TAU * 3 + T * TAU;
-      const r = minDim * (0.05 + 0.4 * (i / count));
-      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-      ctx.beginPath(); ctx.arc(x, y, minDim * 0.008 + (i / count) * minDim * 0.01, 0, TAU);
-      ctx.fillStyle = i % 2 === 0 ? color1 : color2; ctx.fill();
-    }
-  } else if (template === 'starfield') {
-    const count = Math.round(100 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const seed = (i * 9301 + 49297) % 233280;
-      const rx = (seed / 233280) * W;
-      const ry = ((seed * 7) % 233280) / 233280 * H;
-      const s = (i % 5) + 1;
-      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
-      ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(T * TAU + i));
-      ctx.fillRect(rx, ry, s, s);
-    }
-    ctx.globalAlpha = 1;
-  } else if (template === 'vortex') {
-    const count = Math.round(80 * density * 2);
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * TAU * 4 + T * TAU;
-      const r = minDim * 0.45 * (1 - (i / count)) + Math.sin(T * TAU + i) * minDim * 0.02;
-      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-      ctx.beginPath(); ctx.arc(x, y, minDim * 0.01, 0, TAU);
-      ctx.fillStyle = i % 2 === 0 ? color1 : color2; ctx.fill();
-    }
-  }
+function drawFrame(cfg,t){
+  const {width:W,height:H,template,color1,color2,bgcolor,density,scale}=cfg;
+  const T=t*cfg.speed;
+  if(bgcolor==='transparent')ctx.clearRect(0,0,W,H);else{ctx.fillStyle=bgcolor;ctx.fillRect(0,0,W,H);}
+  const cx=W/2,cy=H/2,minDim=Math.min(W,H)*scale;
+  if(template==='polystar'){const c=Math.round(8*density*2);for(let i=0;i<c;i++){const a=T*TAU+(i/c)*TAU,o=minDim*.22,x=cx+Math.cos(a)*o,y=cy+Math.sin(a)*o,r=minDim*.06+Math.sin(T*TAU+i)*minDim*.015;ctx.beginPath();const pts=6;for(let p=0;p<=pts*2;p++){const aa=(p/(pts*2))*TAU+T*TAU*(i%2===0?1:-1),rad=p%2===0?r:r*.45,px=x+Math.cos(aa)*rad,py=y+Math.sin(aa)*rad;p===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.closePath();ctx.fillStyle=i%2===0?color1:color2;ctx.fill();}}
+  else if(template==='wavebar'){const b=Math.round(20*density*2),sp=(W-W*.1)/b;for(let i=0;i<b;i++){const ph=(i/b)*TAU,h=(.3+(Math.sin(T*TAU+ph)+1)*.35)*H*scale,x=W*.05+i*sp+sp*.22,w=sp*.55;ctx.fillStyle=i%2===0?color1:color2;ctx.beginPath();const r=w*.4;if(ctx.roundRect)ctx.roundRect(x,cy-h/2,w,h,r);else ctx.rect(x,cy-h/2,w,h);ctx.fill();}}
+  else if(template==='orbit'){const n=Math.round(10*density*2);for(let i=0;i<n;i++){const rad=minDim*(.12+i*.035)*.9,dir=i%2===0?1:-1,a=T*TAU*dir+(i/n)*TAU,x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad,r=minDim*.018+(i%3)*minDim*.008;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=i%2===0?color1:color2;ctx.fill();}}
+  else if(template==='rings'){const rings=Math.round(8*density*2);for(let i=1;i<=rings;i++){const rad=minDim*(.08+i*.045*.7),dir=i%2===0?1:-1,rot=T*TAU*dir,len=Math.PI*(.5+(i%3)*.2);ctx.beginPath();ctx.arc(cx,cy,rad,rot,rot+len);ctx.strokeStyle=i%2===0?color1:color2;ctx.lineWidth=minDim*.012;ctx.lineCap='round';ctx.stroke();}}
+  else if(template==='isogrid'){const cell=minDim*.09,cols=Math.ceil(W/cell)+2,rows=Math.ceil(H/(cell*.58))+2,ox=(T*cell*2)%(cell*2),oy=(T*cell*1.16)%(cell*1.16);ctx.lineWidth=minDim*.004;ctx.strokeStyle=color1;const step=Math.max(1,Math.round(1/density));for(let r=-2;r<rows;r+=step)for(let c=-2;c<cols;c+=step){const x=c*cell*2+((r%2)?cell:0)-ox,y=r*cell*.58-oy,hw=cell*.5,hh=cell*.29;ctx.beginPath();ctx.moveTo(x,y-hh);ctx.lineTo(x+hw,y);ctx.lineTo(x,y+hh);ctx.lineTo(x-hw,y);ctx.closePath();if((r+c)%3===0){ctx.fillStyle=color2;ctx.globalAlpha=.25;ctx.fill();ctx.globalAlpha=1;}ctx.stroke();}}
+  else if(template==='gradpulse'){const g=ctx.createRadialGradient(cx,cy,minDim*.02,cx,cy,minDim*(.35+Math.sin(T*TAU)*.08));g.addColorStop(0,color1);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let i=0;i<4;i++){const rr=minDim*(.15+i*.09)+Math.sin(T*TAU+i)*minDim*.02;ctx.beginPath();ctx.arc(cx,cy,rr,0,TAU);ctx.strokeStyle=i%2===0?color2:color1;ctx.lineWidth=minDim*.006;ctx.globalAlpha=.6;ctx.stroke();ctx.globalAlpha=1;}}
+  else if(template==='stripes'){const sw=W*.06;ctx.save();ctx.translate(cx,cy);ctx.rotate(-Math.PI/6);const shift=(T*sw*4)%(sw*2),step=Math.max(1,Math.round(1/density));for(let x=-W;x<W;x+=sw*2*step){ctx.fillStyle=((Math.floor(x/sw)%2)===0)?color1:color2;ctx.globalAlpha=.85;ctx.fillRect(x+shift,-H,sw,H*2);}ctx.globalAlpha=1;ctx.restore();}
+  else if(template==='concpulse'){const c=Math.round(6*density*2);for(let i=0;i<c;i++){const ph=(T+i/c)%1,r=minDim*.05+ph*minDim*.45,al=1-ph;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.strokeStyle=i%2===0?color1:color2;ctx.globalAlpha=al;ctx.lineWidth=minDim*.012*(1-ph*.5);ctx.stroke();}ctx.globalAlpha=1;}
+  else if(template==='dotmatrix'){const cols=Math.round(14*density*2),rows=Math.round(8*density*2),gx=W/(cols+1),gy=H/(rows+1);for(let r=1;r<=rows;r++)for(let c=1;c<=cols;c++){const ph=(c/cols+r/rows)*.5,s=Math.sin(T*TAU+ph*TAU)*.5+.5,rad=minDim*.012+s*minDim*.022;ctx.beginPath();ctx.arc(c*gx,r*gy,rad,0,TAU);ctx.fillStyle=(c+r)%2===0?color1:color2;ctx.globalAlpha=.35+s*.65;ctx.fill();}ctx.globalAlpha=1;}
+  else if(template==='hexwave'){const rad=minDim*.09,cols=Math.ceil(W/(rad*1.5))+2,rows=Math.ceil(H/(rad*1.732))+2,step=Math.max(1,Math.round(1/density));for(let r=-1;r<rows;r+=step)for(let c=-1;c<cols;c+=step){const x=c*rad*1.5,y=r*rad*1.732+(c%2?rad*.866:0),d=Math.hypot(x-cx,y-cy)/minDim,s=Math.sin(T*TAU-d*6)*.5+.5,rr=rad*(.55+s*.35);ctx.beginPath();for(let p=0;p<6;p++){const a=(p/6)*TAU,px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;p===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.closePath();ctx.fillStyle=(c+r)%2===0?color1:color2;ctx.globalAlpha=.25+s*.55;ctx.fill();}ctx.globalAlpha=1;}
+  else if(template==='cube'){const size=minDim*.12,cols=Math.ceil(W/(size*2.2))+1,rows=Math.ceil(H/(size*2.2))+1,step=Math.max(1,Math.round(1/density));for(let r=0;r<rows;r+=step)for(let c=0;c<cols;c+=step){const bx=c*size*2.2+size,by=r*size*2.2+size,ph=((c+r)%3)/3,rot=Math.sin(T*TAU+ph*TAU)*.4,s=size*.7;ctx.save();ctx.translate(bx,by);ctx.rotate(rot);ctx.fillStyle=color1;ctx.fillRect(-s/2,-s/2,s,s*.6);ctx.fillStyle=color2;ctx.globalAlpha=.7;ctx.fillRect(-s/2,s*.1,s,s*.6);ctx.globalAlpha=1;ctx.restore();}}
+  else if(template==='diamond'){const size=minDim*.07,cols=Math.ceil(W/(size*1.6))+2,rows=Math.ceil(H/(size*1.6))+2,off=(T*size*2)%(size*1.6),step=Math.max(1,Math.round(1/density));for(let r=-1;r<rows;r+=step)for(let c=-1;c<cols;c+=step){const x=c*size*1.6+(r%2?size*.8:0)-off,y=r*size*1.6,s=size*(.5+.2*Math.sin(T*TAU+c+r));ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s,y);ctx.closePath();ctx.fillStyle=(c+r)%2===0?color1:color2;ctx.globalAlpha=.5;ctx.fill();}ctx.globalAlpha=1;}
+  else if(template==='triangle'){const size=minDim*.12,cols=Math.ceil(W/size)+1,rows=Math.ceil(H/(size*.866))+1,step=Math.max(1,Math.round(1/density));for(let r=0;r<rows;r+=step)for(let c=0;c<cols;c+=step){const x=c*size+(r%2?size/2:0),y=r*size*.866,s=.3+.2*Math.sin(T*TAU+c*.5+r*.5);ctx.beginPath();ctx.moveTo(x,y-size*s);ctx.lineTo(x+size*s,y+size*s);ctx.lineTo(x-size*s,y+size*s);ctx.closePath();ctx.fillStyle=(c+r)%2===0?color1:color2;ctx.globalAlpha=.6;ctx.fill();}ctx.globalAlpha=1;}
+  else if(template==='square'){const c=Math.round(8*density*2);for(let i=0;i<c;i++){const s=minDim*(.08+i*.045)*(.8+.2*Math.sin(T*TAU+i));ctx.save();ctx.translate(cx,cy);ctx.rotate(T*TAU*(i%2===0?1:-1)*.5+i*.3);ctx.strokeStyle=i%2===0?color1:color2;ctx.lineWidth=minDim*.008;ctx.strokeRect(-s/2,-s/2,s,s);ctx.restore();}}
+  else if(template==='sine'){const lines=Math.round(12*density*2);for(let i=0;i<lines;i++){const y0=H*(.1+.8*i/Math.max(1,lines-1));ctx.beginPath();for(let x=0;x<=W;x+=W/80){const y=y0+Math.sin((x/W)*TAU*3+T*TAU+i)*minDim*.03;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.strokeStyle=i%2===0?color1:color2;ctx.lineWidth=minDim*.004;ctx.stroke();}}
+  else if(template==='radialburst'){const rays=Math.round(24*density*2);for(let i=0;i<rays;i++){const a=(i/rays)*TAU+T*TAU*(i%2===0?1:-1)*.5,len=minDim*(.2+.2*Math.abs(Math.sin(T*TAU+i)));ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*len,cy+Math.sin(a)*len);ctx.strokeStyle=i%2===0?color1:color2;ctx.lineWidth=minDim*.004;ctx.stroke();}}
+  else if(template==='zigzag'){const lines=Math.round(8*density*2);for(let i=0;i<lines;i++){const y0=H*(.1+.8*i/Math.max(1,lines-1));ctx.beginPath();const seg=12;for(let x=0;x<=seg;x++){const px=(x/seg)*W,py=y0+(x%2===0?-1:1)*minDim*.04+Math.sin(T*TAU+i)*minDim*.02;x===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.strokeStyle=i%2===0?color1:color2;ctx.lineWidth=minDim*.005;ctx.stroke();}}
+  else if(template==='ribbon'){const c=Math.round(6*density*2);for(let i=0;i<c;i++){ctx.beginPath();const yb=H*(.2+.6*i/Math.max(1,c-1));for(let x=0;x<=W;x+=W/60){const y=yb+Math.sin((x/W)*TAU*2+T*TAU+i)*minDim*.06;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.strokeStyle=i%2===0?color1:color2;ctx.lineWidth=minDim*.02;ctx.globalAlpha=.5;ctx.stroke();}ctx.globalAlpha=1;}
+  else if(template==='spiraldots'){const c=Math.round(60*density*2);for(let i=0;i<c;i++){const a=(i/c)*TAU*3+T*TAU,r=minDim*(.05+.4*(i/c)),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;ctx.beginPath();ctx.arc(x,y,minDim*.008+(i/c)*minDim*.01,0,TAU);ctx.fillStyle=i%2===0?color1:color2;ctx.fill();}}
+  else if(template==='starfield'){const c=Math.round(100*density*2);for(let i=0;i<c;i++){const seed=(i*9301+49297)%233280,rx=(seed/233280)*W,ry=((seed*7)%233280)/233280*H,s=(i%5)+1;ctx.fillStyle=i%2===0?color1:color2;ctx.globalAlpha=.4+.6*Math.abs(Math.sin(T*TAU+i));ctx.fillRect(rx,ry,s,s);}ctx.globalAlpha=1;}
+  else if(template==='vortex'){const c=Math.round(80*density*2);for(let i=0;i<c;i++){const a=(i/c)*TAU*4+T*TAU,r=minDim*.45*(1-(i/c))+Math.sin(T*TAU+i)*minDim*.02,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;ctx.beginPath();ctx.arc(x,y,minDim*.01,0,TAU);ctx.fillStyle=i%2===0?color1:color2;ctx.fill();}}
 }
 
-function startPreview() {
+function startPreview(){
   cancelAnimationFrame(animId);
-  const cfg = getConfig();
-  canvas.width = cfg.width;
-  canvas.height = cfg.height;
-  startTime = performance.now();
+  const cfg=getConfig();
+  canvas.width=cfg.width;canvas.height=cfg.height;
+  startTime=performance.now();
   setStatus(`Preview ${cfg.width}×${cfg.height}...`);
   saveSettings();
-
-  function loop(now) {
-    const elapsed = ((now - startTime) / 1000) % cfg.duration;
-    const t = elapsed / cfg.duration;
-    drawFrame(cfg, t);
-    animId = requestAnimationFrame(loop);
+  function loop(now){
+    const elapsed=((now-startTime)/1000)%cfg.duration;
+    const t=elapsed/cfg.duration;
+    drawFrame(cfg,t);
+    animId=requestAnimationFrame(loop);
   }
-  animId = requestAnimationFrame(loop);
+  animId=requestAnimationFrame(loop);
 }
 
-async function recordVideo(cfg, filename) {
-  return new Promise((resolve, reject) => {
-    const stream = canvas.captureStream(cfg.fps);
-    let mime = 'video/webm;codecs=vp9';
-    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8';
-    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
-
-    const recorder = new MediaRecorder(stream, {
-      mimeType: mime,
-      videoBitsPerSecond: cfg.bitrate * 1000000
-    });
-    const chunks = [];
-    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-
-    recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
+async function recordVideo(cfg,filename,onProgress){
+  if(typeof MediaRecorder==='undefined'){throw new Error('Browser tidak mendukung MediaRecorder');}
+  return new Promise((resolve,reject)=>{
+    const stream=canvas.captureStream(cfg.fps);
+    let mime='video/webm;codecs=vp9';
+    if(!MediaRecorder.isTypeSupported(mime))mime='video/webm;codecs=vp8';
+    if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:cfg.bitrate*1000000});
+    const chunks=[];
+    rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
+    rec.onstop=()=>{
+      const blob=new Blob(chunks,{type:mime});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download=filename;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
       resolve();
     };
-
-    recorder.onerror = reject;
-    recorder.start();
-    const start = performance.now();
-    const totalMs = cfg.duration * 1000;
-
-    function renderLoop(now) {
-      if (batchAbort) { recorder.stop(); return; }
-      const elapsed = now - start;
-      const t = Math.min(elapsed / totalMs, 0.999);
-      drawFrame(cfg, t);
-      if (elapsed < totalMs) requestAnimationFrame(renderLoop);
-      else { drawFrame(cfg, 1); setTimeout(() => recorder.stop(), 100); }
+    rec.onerror=reject;
+    rec.start();
+    const start=performance.now(),totalMs=cfg.duration*1000;
+    function loop(now){
+      if(batchAbort){rec.stop();return;}
+      const el=now-start,t=Math.min(el/totalMs,.999);
+      drawFrame(cfg,t);
+      if(onProgress)onProgress(Math.min(el/totalMs,1));
+      if(el<totalMs)requestAnimationFrame(loop);
+      else{drawFrame(cfg,1);setTimeout(()=>rec.stop(),100);}
     }
-    requestAnimationFrame(renderLoop);
+    requestAnimationFrame(loop);
   });
 }
 
-async function renderAndDownload() {
+async function renderAndDownload(){
+  if(renderBusy)return;
+  renderBusy=true;
   cancelAnimationFrame(animId);
-  const cfg = getConfig();
-  canvas.width = cfg.width;
-  canvas.height = cfg.height;
-  btnRender.disabled = true;
-  btnRender.textContent = 'Merendering...';
+  const cfg=getConfig();
+  canvas.width=cfg.width;canvas.height=cfg.height;
+  btnRender.disabled=true;btnRender.textContent='Merendering...';
   setStatus('Menyiapkan render...');
+  renderProgress.style.width='0%';
   log(`Render mulai: ${cfg.template} ${cfg.width}x${cfg.height}`);
-  const filename = `elkirom_${cfg.template}_${cfg.width}x${cfg.height}.webm`;
-  await recordVideo(cfg, filename);
-  setStatus('Selesai! File WebM terunduh.', 'ok');
-  log(`Render selesai: ${filename}`);
-  btnRender.disabled = false;
-  btnRender.textContent = 'Render & Download WebM';
-  showToast('Render selesai, file WebM terunduh');
+  try{
+    const filename=`elkirom_${cfg.template}_${cfg.width}x${cfg.height}.webm`;
+    await recordVideo(cfg,filename,p=>{renderProgress.style.width=`${Math.round(p*100)}%`;});
+    setStatus('Selesai! File WebM terunduh.','ok');
+    log(`Render selesai: ${filename}`);
+    pushHistory(cfg);
+    showToast('Render selesai, file WebM terunduh');
+  }catch(e){
+    setStatus('Gagal render: '+e.message,'err');
+    log('Gagal render: '+e.message);
+    showToast('Gagal render');
+  }finally{
+    renderBusy=false;
+    btnRender.disabled=false;btnRender.textContent='Render & Download WebM';
+  }
 }
+btnPreview.addEventListener('click',startPreview);
+btnRender.addEventListener('click',renderAndDownload);
 
-btnPreview.addEventListener('click', startPreview);
-btnRender.addEventListener('click', renderAndDownload);
+const batchListEl=document.getElementById('batchList'),btnAddBatch=document.getElementById('btnAddBatch');
+const btnRenderBatch=document.getElementById('btnRenderBatch'),btnPauseBatch=document.getElementById('btnPauseBatch');
+const btnResumeBatch=document.getElementById('btnResumeBatch'),btnStopBatch=document.getElementById('btnStopBatch');
+const progressBar=document.getElementById('progressBar'),batchStatus=document.getElementById('batchStatus');
 
-const batchListEl = document.getElementById('batchList');
-const btnAddBatch = document.getElementById('btnAddBatch');
-const btnRenderBatch = document.getElementById('btnRenderBatch');
-const btnPauseBatch = document.getElementById('btnPauseBatch');
-const btnResumeBatch = document.getElementById('btnResumeBatch');
-const btnStopBatch = document.getElementById('btnStopBatch');
-const progressBar = document.getElementById('progressBar');
-const batchStatus = document.getElementById('batchStatus');
-
-function updateDash() {
-  document.getElementById('dashTotal').textContent = batchStats.total;
-  document.getElementById('dashProcessed').textContent = batchStats.processed;
-  document.getElementById('dashSuccess').textContent = batchStats.success;
-  document.getElementById('dashFail').textContent = batchStats.fail;
-  document.getElementById('dashRemain').textContent = batchStats.remain;
+function updateDash(){
+  document.getElementById('dashTotal').textContent=batchStats.total;
+  document.getElementById('dashProcessed').textContent=batchStats.processed;
+  document.getElementById('dashSuccess').textContent=batchStats.success;
+  document.getElementById('dashFail').textContent=batchStats.fail;
+  document.getElementById('dashRemain').textContent=batchStats.remain;
 }
-
-function renderBatchList() {
-  batchListEl.innerHTML = '';
-  batchQueue.forEach((item, index) => {
-    const row = document.createElement('div');
-    row.className = 'batch-item';
-    row.innerHTML = `<span>${index + 1}. ${item.template} — ${item.width}x${item.height}, ${item.duration}s</span>`;
-    const removeBtn = document.createElement('button');
-    removeBtn.textContent = 'Hapus';
-    removeBtn.addEventListener('click', () => {
-      batchQueue.splice(index, 1);
-      renderBatchList();
-      batchStats.total = batchQueue.length;
-      batchStats.remain = batchQueue.length - batchStats.processed;
-      updateDash();
-    });
-    row.appendChild(removeBtn);
-    batchListEl.appendChild(row);
+function renderBatchList(){
+  batchListEl.innerHTML='';
+  batchQueue.forEach((item,idx)=>{
+    const row=document.createElement('div');row.className='batch-item';
+    row.innerHTML=`<span>${idx+1}. ${item.template} — ${item.width}x${item.height}, ${item.duration}s</span>`;
+    const b=document.createElement('button');b.textContent='Hapus';
+    b.onclick=()=>{batchQueue.splice(idx,1);renderBatchList();batchStats.total=batchQueue.length;batchStats.remain=batchQueue.length-batchStats.processed;updateDash();};
+    row.appendChild(b);batchListEl.appendChild(row);
   });
-  batchStats.total = batchQueue.length;
-  batchStats.remain = batchQueue.length - batchStats.processed;
+  batchStats.total=batchQueue.length;
+  batchStats.remain=batchQueue.length-batchStats.processed;
   updateDash();
 }
-
-btnAddBatch.addEventListener('click', () => {
-  const cfg = getConfig();
-  batchQueue.push({ ...cfg });
-  renderBatchList();
-  batchStatus.textContent = `${batchQueue.length} kombinasi dalam antrian.`;
+btnAddBatch.addEventListener('click',()=>{
+  const cfg=getConfig();batchQueue.push({...cfg});renderBatchList();
+  batchStatus.textContent=`${batchQueue.length} kombinasi dalam antrian.`;
   log(`Tambah ke batch: ${cfg.template} ${cfg.width}x${cfg.height}`);
   showToast('Kombinasi ditambahkan ke batch');
 });
 
-btnRenderBatch.addEventListener('click', async () => {
-  if (batchQueue.length === 0) {
-    batchStatus.textContent = 'Antrian kosong. Tambahkan kombinasi dulu.';
-    showToast('Antrian batch kosong');
-    return;
-  }
-  if (batchRunning) return;
-  batchRunning = true;
-  batchAbort = false;
-  batchPaused = false;
-  batchStats = { total: batchQueue.length, processed: 0, success: 0, fail: 0, remain: batchQueue.length };
-  updateDash();
-  btnRenderBatch.style.display = 'none';
-  btnPauseBatch.style.display = 'block';
-  btnResumeBatch.style.display = 'none';
-  btnStopBatch.style.display = 'block';
-  cancelAnimationFrame(animId);
-  log(`Batch mulai: ${batchQueue.length} item`);
-
-  for (let i = 0; i < batchQueue.length; i++) {
-    if (batchAbort) break;
-    while (batchPaused && !batchAbort) await new Promise(r => setTimeout(r, 200));
-    if (batchAbort) break;
-
-    const item = batchQueue[i];
-    canvas.width = item.width;
-    canvas.height = item.height;
-    batchStatus.textContent = `Rendering ${i + 1}/${batchQueue.length}: ${item.template}...`;
-    log(`Render ${i + 1}/${batchQueue.length}: ${item.template} ${item.width}x${item.height}`);
-    progressBar.style.width = `${(i / batchQueue.length) * 100}%`;
-
-    try {
-      const filename = `elkirom_batch_${i + 1}_${item.template}_${item.width}x${item.height}.webm`;
-      await recordVideo(item, filename);
+btnRenderBatch.addEventListener('click',async()=>{
+  if(batchQueue.length===0){batchStatus.textContent='Antrian kosong.';showToast('Antrian kosong');return;}
+  if(batchRunning)return;
+  batchRunning=true;batchAbort=false;batchPaused=false;
+  batchStats={total:batchQueue.length,processed:0,success:0,fail:0,remain:batchQueue.length};updateDash();
+  btnRenderBatch.style.display='none';btnPauseBatch.style.display='block';btnResumeBatch.style.display='none';btnStopBatch.style.display='block';
+  cancelAnimationFrame(animId);log(`Batch mulai: ${batchQueue.length} item`);
+  for(let i=0;i<batchQueue.length;i++){
+    if(batchAbort)break;
+    while(batchPaused&&!batchAbort)await new Promise(r=>setTimeout(r,200));
+    if(batchAbort)break;
+    const item=batchQueue[i];
+    canvas.width=item.width;canvas.height=item.height;
+    batchStatus.textContent=`Rendering ${i+1}/${batchQueue.length}: ${item.template}...`;
+    log(`Render ${i+1}/${batchQueue.length}: ${item.template} ${item.width}x${item.height}`);
+    progressBar.style.width=`${(i/batchQueue.length)*100}%`;
+    try{
+      const filename=`elkirom_batch_${i+1}_${item.template}_${item.width}x${item.height}.webm`;
+      await recordVideo(item,filename);
       batchStats.success++;
-    } catch (e) {
-      batchStats.fail++;
-      log(`Gagal render item ${i + 1}: ${e.message || e}`);
-    }
-    batchStats.processed++;
-    batchStats.remain = batchQueue.length - batchStats.processed;
-    updateDash();
+    }catch(e){batchStats.fail++;log(`Gagal render item ${i+1}: ${e.message||e}`);}
+    batchStats.processed++;batchStats.remain=batchQueue.length-batchStats.processed;updateDash();
   }
-
-  progressBar.style.width = '100%';
-  batchStatus.textContent = batchAbort ? 'Batch dihentikan.' : 'Semua batch selesai!';
-  log(batchAbort ? 'Batch dihentikan' : 'Batch selesai');
-  showToast(batchAbort ? 'Batch dihentikan' : 'Batch selesai');
-  batchRunning = false;
-  btnRenderBatch.style.display = 'block';
-  btnPauseBatch.style.display = 'none';
-  btnResumeBatch.style.display = 'none';
-  btnStopBatch.style.display = 'none';
+  progressBar.style.width='100%';
+  batchStatus.textContent=batchAbort?'Batch dihentikan.':'Semua batch selesai!';
+  log(batchAbort?'Batch dihentikan':'Batch selesai');
+  showToast(batchAbort?'Batch dihentikan':'Batch selesai');
+  batchRunning=false;
+  btnRenderBatch.style.display='block';btnPauseBatch.style.display='none';btnResumeBatch.style.display='none';btnStopBatch.style.display='none';
   startPreview();
 });
+btnPauseBatch.addEventListener('click',()=>{batchPaused=true;btnPauseBatch.style.display='none';btnResumeBatch.style.display='block';batchStatus.textContent='Batch dijeda...';log('Batch dijeda');});
+btnResumeBatch.addEventListener('click',()=>{batchPaused=false;btnResumeBatch.style.display='none';btnPauseBatch.style.display='block';batchStatus.textContent='Melanjutkan batch...';log('Batch dilanjutkan');});
+btnStopBatch.addEventListener('click',()=>{batchAbort=true;batchPaused=false;log('Batch dihentikan pengguna');});
 
-btnPauseBatch.addEventListener('click', () => {
-  batchPaused = true;
-  btnPauseBatch.style.display = 'none';
-  btnResumeBatch.style.display = 'block';
-  batchStatus.textContent = 'Batch dijeda...';
-  log('Batch dijeda');
+function csvEscape(t){if(t==null)return'';const s=String(t).replace(/"/g,'""');return/[",\n]/.test(s)?`"${s}"`:s;}
+function downloadFile(c,f,t){const b=new Blob([c],{type:t});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);}
+
+document.getElementById('btnDownloadCSV').addEventListener('click',()=>{
+  const title=document.getElementById('metaTitle').value,desc=document.getElementById('metaDesc').value,kw=document.getElementById('metaKeywords').value;
+  const rows=[['Filename','Title','Keywords','Description'],['elkirom_output.webm',title,kw,desc]];
+  downloadFile(rows.map(r=>r.map(csvEscape).join(',')).join('\n'),'metadata_adobe_stock.csv','text/csv');
+  showToast('CSV Adobe Stock diunduh');log('CSV Adobe Stock diunduh');
+});
+document.getElementById('btnDownloadCSV2').addEventListener('click',()=>{
+  const title=document.getElementById('metaTitle').value,desc=document.getElementById('metaDesc').value,kw=document.getElementById('metaKeywords').value;
+  const rows=[['Description','Keywords','Filename','Title'],[desc,kw,'elkirom_output.webm',title]];
+  downloadFile(rows.map(r=>r.map(csvEscape).join(',')).join('\n'),'metadata_shutterstock.csv','text/csv');
+  showToast('CSV Shutterstock diunduh');log('CSV Shutterstock diunduh');
+});
+document.getElementById('btnDownloadCSV3').addEventListener('click',()=>{
+  const title=document.getElementById('metaTitle').value,desc=document.getElementById('metaDesc').value,kw=document.getElementById('metaKeywords').value;
+  const platforms=['adobe_stock','shutterstock','freepik','123rf','vecteezy','pond5'];
+  platforms.forEach(p=>{
+    const rows=[['Filename','Title','Description','Keywords'],[`elkirom_output_${p}.webm`,title,desc,kw]];
+    downloadFile(rows.map(r=>r.map(csvEscape).join(',')).join('\n'),`metadata_${p}.csv`,'text/csv');
+  });
+  showToast('6 CSV platform diunduh');log('6 CSV platform diunduh');
 });
 
-btnResumeBatch.addEventListener('click', () => {
-  batchPaused = false;
-  btnResumeBatch.style.display = 'none';
-  btnPauseBatch.style.display = 'block';
-  batchStatus.textContent = 'Melanjutkan batch...';
-  log('Batch dilanjutkan');
+document.getElementById('btnSavePreset').addEventListener('click',()=>{
+  const cfg=getConfig();
+  downloadFile(JSON.stringify(cfg,null,2),'elkirom_preset.json','application/json');
+  showToast('Preset JSON diunduh');log('Preset JSON diunduh');
 });
-
-btnStopBatch.addEventListener('click', () => {
-  batchAbort = true;
-  batchPaused = false;
-  log('Batch dihentikan oleh pengguna');
-});
-
-function csvEscape(text) {
-  if (text == null) return '';
-  const s = String(text).replace(/"/g, '""');
-  return /[",\n]/.test(s) ? `"${s}"` : s;
-}
-
-function downloadFile(content, filename, type) {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
-}
-
-document.getElementById('btnDownloadCSV').addEventListener('click', () => {
-  const title = document.getElementById('metaTitle').value;
-  const desc = document.getElementById('metaDesc').value;
-  const kw = document.getElementById('metaKeywords').value;
-  const rows = [
-    ['Filename', 'Title', 'Keywords', 'Description'],
-    ['elkirom_output.webm', title, kw, desc]
-  ];
-  const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n');
-  downloadFile(csv, 'metadata_adobe_stock.csv', 'text/csv');
-  showToast('CSV Adobe Stock diunduh');
-  log('CSV Adobe Stock diunduh');
-});
-
-document.getElementById('btnDownloadCSV2').addEventListener('click', () => {
-  const title = document.getElementById('metaTitle').value;
-  const desc = document.getElementById('metaDesc').value;
-  const kw = document.getElementById('metaKeywords').value;
-  const rows = [
-    ['Description', 'Keywords', 'Filename', 'Title'],
-    [desc, kw, 'elkirom_output.webm', title]
-  ];
-  const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n');
-  downloadFile(csv, 'metadata_shutterstock.csv', 'text/csv');
-  showToast('CSV Shutterstock diunduh');
-  log('CSV Shutterstock diunduh');
-});
-
-document.getElementById('btnSavePreset').addEventListener('click', () => {
-  const cfg = getConfig();
-  downloadFile(JSON.stringify(cfg, null, 2), 'elkirom_preset.json', 'application/json');
-  showToast('Preset JSON diunduh');
-  log('Preset JSON diunduh');
-});
-
-document.getElementById('importPreset').addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const cfg = JSON.parse(ev.target.result);
-      if (cfg.template) document.getElementById('template').value = cfg.template;
-      if (cfg.color1) document.getElementById('color1').value = cfg.color1;
-      if (cfg.color2) document.getElementById('color2').value = cfg.color2;
-      if (cfg.bgcolor && cfg.bgcolor !== 'transparent') document.getElementById('bgcolor').value = cfg.bgcolor;
-      if (cfg.duration) document.getElementById('duration').value = cfg.duration;
-      if (cfg.fps) document.getElementById('fps').value = cfg.fps;
-      if (cfg.width && cfg.height) document.getElementById('resolution').value = `${cfg.width}x${cfg.height}`;
-      if (cfg.speed) speedSlider.value = cfg.speed;
-      if (cfg.density) densitySlider.value = Math.round(cfg.density * 100);
-      if (cfg.scale) scaleSlider.value = Math.round(cfg.scale * 100);
-      if (cfg.bitrate) bitrateSlider.value = cfg.bitrate;
-      transparentBg.checked = cfg.bgcolor === 'transparent';
-      updateSliders();
-      saveSettings();
-      startPreview();
-      showToast('Preset berhasil dimuat');
-      log('Preset berhasil dimuat');
-    } catch (err) {
-      showToast('Gagal membaca file JSON');
-      log('Gagal membaca preset JSON');
-    }
+document.getElementById('importPreset').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const cfg=JSON.parse(ev.target.result);
+      if(cfg.template)document.getElementById('template').value=cfg.template;
+      if(cfg.color1)document.getElementById('color1').value=cfg.color1;
+      if(cfg.color2)document.getElementById('color2').value=cfg.color2;
+      if(cfg.bgcolor&&cfg.bgcolor!=='transparent')document.getElementById('bgcolor').value=cfg.bgcolor;
+      if(cfg.duration)document.getElementById('duration').value=cfg.duration;
+      if(cfg.fps)document.getElementById('fps').value=cfg.fps;
+      if(cfg.width&&cfg.height)document.getElementById('resolution').value=`${cfg.width}x${cfg.height}`;
+      if(cfg.speed)speedSlider.value=cfg.speed;
+      if(cfg.density)densitySlider.value=Math.round(cfg.density*100);
+      if(cfg.scale)scaleSlider.value=Math.round(cfg.scale*100);
+      if(cfg.bitrate)bitrateSlider.value=cfg.bitrate;
+      transparentBg.checked=cfg.bgcolor==='transparent';
+      updateSliders();saveSettings();startPreview();
+      showToast('Preset berhasil dimuat');log('Preset berhasil dimuat');
+    }catch(err){showToast('Gagal membaca file JSON');log('Gagal membaca preset JSON');}
   };
   reader.readAsText(file);
 });
 
-updateSliders();
-loadSettings();
-updateDash();
-window.addEventListener('load', () => {
-  startPreview();
-  renderBatchList();
-  log('El-Kirom Motion Studio v1.3 siap.');
+updateSliders();loadSettings();updateDash();
+window.addEventListener('load',()=>{
+  startPreview();renderBatchList();renderHistory();log('El-Kirom Motion Studio v1.4 siap.');
 });
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(err => console.log('SW gagal:', err));
-  });
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(err=>console.log('SW gagal:',err));});
 }
 </script>
 </body>
