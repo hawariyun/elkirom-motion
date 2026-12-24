@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>El-Kirom Community - Motion Studio Mini</title>
+<title>El-Kirom Community - Motion Studio v1.1</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b3d2e">
 <style>
@@ -35,11 +35,12 @@
   label {
     display: block; font-size: 12px; color: #a7d7c5; margin: 8px 0 4px;
   }
-  select, input[type="range"], input[type="number"] {
+  select, input[type="range"], input[type="number"], input[type="text"], textarea {
     width: 100%; padding: 8px; border-radius: 6px;
     border: 1px solid #1f7a5a; background: #0b3d2e; color: #f8f9fa;
     font-size: 13px;
   }
+  textarea { resize: vertical; min-height: 60px; }
   input[type="color"] {
     width: 100%; height: 36px; border: none; border-radius: 6px;
     background: transparent; cursor: pointer;
@@ -59,23 +60,62 @@
   button.secondary {
     background: transparent; color: #ffd60a; border: 1px solid #ffd60a;
   }
+  button.danger {
+    background: #ff6b6b; color: #0b3d2e;
+  }
   .status {
     font-size: 12px; color: #a7d7c5; margin-top: 8px; min-height: 16px;
   }
   .status.ok { color: #22c55e; }
   .status.err { color: #ff6b6b; }
+  .batch-list {
+    max-height: 160px; overflow-y: auto; border: 1px solid #1f7a5a;
+    border-radius: 6px; padding: 6px; margin-top: 8px; background: #0b3d2e;
+  }
+  .batch-item {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; padding: 6px 4px; border-bottom: 1px solid #1f7a5a;
+  }
+  .batch-item:last-child { border-bottom: none; }
+  .batch-item button {
+    width: auto; padding: 2px 8px; margin: 0; font-size: 12px;
+    background: #ff6b6b; color: #0b3d2e;
+  }
+  .progress {
+    width: 100%; height: 8px; background: #0b3d2e;
+    border-radius: 4px; margin-top: 8px; overflow: hidden;
+  }
+  .progress > div {
+    height: 100%; width: 0%; background: #ffd60a; transition: width 0.2s;
+  }
+  .checkbox-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px;
+  }
+  .checkbox-row input { width: auto; }
+  .checkbox-row label { margin: 0; }
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>EL-KIROM COMMUNITY</h1>
-    <span>Motion Studio v0.3 — 18 Templates</span>
+    <span>Motion Studio v1.1</span>
   </div>
 </header>
 <main>
   <div class="panel">
-    <h2>1. Template</h2>
+    <h2>1. Template & Warna</h2>
+    <label>Preset Gaya</label>
+    <select id="stylePreset">
+      <option value="custom">Custom</option>
+      <option value="minimal">Minimal</option>
+      <option value="bold">Bold</option>
+      <option value="neon">Neon</option>
+      <option value="corporate">Corporate</option>
+      <option value="greenscreen">Green Screen</option>
+      <option value="dark">Dark Elegant</option>
+    </select>
+
     <select id="template">
       <optgroup label="Geometri">
         <option value="isogrid">Isometric Grid</option>
@@ -85,7 +125,7 @@
         <option value="square">Square Spiral</option>
         <option value="hexwave">Hexagon Wave</option>
       </optgroup>
-      <optgroup label="Garis &amp; Gelombang">
+      <optgroup label="Garis & Gelombang">
         <option value="wavebar">Wave Bar</option>
         <option value="stripes">Diagonal Stripes</option>
         <option value="sine">Sine Lines</option>
@@ -93,26 +133,51 @@
         <option value="zigzag">Zigzag Flow</option>
         <option value="ribbon">Ribbon Wave</option>
       </optgroup>
-      <optgroup label="Titik &amp; Partikel">
+      <optgroup label="Titik & Partikel">
         <option value="orbit">Orbit Nodes</option>
         <option value="dotmatrix">Dot Matrix</option>
         <option value="spiraldots">Spiral Dots</option>
         <option value="starfield">Starfield</option>
         <option value="vortex">Vortex Dots</option>
       </optgroup>
-      <optgroup label="Abstrak &amp; Bentuk">
+      <optgroup label="Abstrak & Bentuk">
         <option value="polystar">Polystar Berputar</option>
         <option value="rings">Rings Trim</option>
         <option value="gradpulse">Gradient Pulse</option>
         <option value="concpulse">Concentric Pulse</option>
       </optgroup>
     </select>
-    <label>Warna Utama</label>
-    <input type="color" id="color1" value="#ffd60a">
-    <label>Warna Aksen</label>
-    <input type="color" id="color2" value="#22c55e">
-    <label>Warna Latar</label>
-    <input type="color" id="bgcolor" value="#0b3d2e">
+
+    <div class="row">
+      <div>
+        <label>Warna Utama</label>
+        <input type="color" id="color1" value="#ffd60a">
+      </div>
+      <div>
+        <label>Warna Aksen</label>
+        <input type="color" id="color2" value="#22c55e">
+      </div>
+      <div>
+        <label>Warna Latar</label>
+        <input type="color" id="bgcolor" value="#0b3d2e">
+      </div>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="transparentBg">
+      <label for="transparentBg">Background transparan (WebM alpha, tergantung browser)</label>
+    </div>
+
+    <label>Kecepatan (<span id="speedVal">1.0</span>x)</label>
+    <input type="range" id="speed" min="0.2" max="3" step="0.1" value="1">
+
+    <label>Kepadatan Elemen (<span id="densityVal">50</span>%)</label>
+    <input type="range" id="density" min="20" max="100" step="5" value="50">
+
+    <label>Skala Ukuran (<span id="scaleVal">100</span>%)</label>
+    <input type="range" id="scale" min="50" max="150" step="5" value="100">
+
+    <button id="btnRandom" class="secondary">Acak Warna & Template</button>
   </div>
 
   <div class="panel">
@@ -124,16 +189,26 @@
       </div>
       <div>
         <label>FPS</label>
-        <input type="number" id="fps" value="30" min="15" max="60">
+        <select id="fps">
+          <option value="24">24</option>
+          <option value="30" selected>30</option>
+          <option value="60">60</option>
+        </select>
       </div>
     </div>
-    <label>Resolusi</label>
+    <label>Rasio / Resolusi</label>
     <select id="resolution">
-      <option value="1280x720">720p (1280×720) - cepat</option>
-      <option value="1920x1080">1080p (1920×1080)</option>
-      <option value="2560x1440">1440p (2560×1440)</option>
-      <option value="3840x2160">4K (3840×2160) - berat</option>
+      <option value="1280x720">16:9 — 720p (1280×720) cepat</option>
+      <option value="1920x1080">16:9 — 1080p (1920×1080)</option>
+      <option value="3840x2160">16:9 — 4K (3840×2160) berat</option>
+      <option value="720x1280">9:16 — 720p vertikal</option>
+      <option value="1080x1920">9:16 — 1080p vertikal</option>
+      <option value="1080x1080">1:1 — 1080 persegi</option>
+      <option value="1080x1350">4:5 — 1080×1350</option>
     </select>
+    <label>Bitrate (Mbps)</label>
+    <input type="range" id="bitrate" min="2" max="60" step="1" value="12">
+    <span style="font-size:12px;color:#a7d7c5;"><span id="bitrateVal">12</span> Mbps</span>
   </div>
 
   <div class="panel">
@@ -143,6 +218,34 @@
     <button id="btnPreview" class="secondary">Preview</button>
     <button id="btnRender">Render &amp; Download WebM</button>
   </div>
+
+  <div class="panel">
+    <h2>4. Batch Render</h2>
+    <button id="btnAddBatch" class="secondary">+ Tambah kombinasi saat ini</button>
+    <div class="batch-list" id="batchList"></div>
+    <button id="btnRenderBatch">Render Semua Batch</button>
+    <button id="btnStopBatch" class="danger" style="display:none;">Stop Batch</button>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="status" id="batchStatus"></div>
+  </div>
+
+  <div class="panel">
+    <h2>5. Metadata CSV</h2>
+    <label>Judul</label>
+    <input type="text" id="metaTitle" value="Abstract Motion Background">
+    <label>Deskripsi</label>
+    <textarea id="metaDesc">Seamless loop abstract motion background, 4K.</textarea>
+    <label>Keywords (pisah koma)</label>
+    <textarea id="metaKeywords">abstract, background, motion, loop, seamless, 4k, corporate, green screen</textarea>
+    <button id="btnDownloadCSV" class="secondary">Download CSV (Adobe Stock)</button>
+    <button id="btnDownloadCSV2" class="secondary">Download CSV (Shutterstock)</button>
+  </div>
+
+  <div class="panel">
+    <h2>6. Preset Project</h2>
+    <button id="btnSavePreset" class="secondary">Simpan Preset ke JSON</button>
+    <input type="file" id="importPreset" accept=".json" style="margin-top:8px;">
+  </div>
 </main>
 
 <script>
@@ -151,9 +254,22 @@ const ctx = canvas.getContext('2d');
 const statusEl = document.getElementById('status');
 const btnPreview = document.getElementById('btnPreview');
 const btnRender = document.getElementById('btnRender');
+const speedSlider = document.getElementById('speed');
+const densitySlider = document.getElementById('density');
+const scaleSlider = document.getElementById('scale');
+const speedVal = document.getElementById('speedVal');
+const densityVal = document.getElementById('densityVal');
+const scaleVal = document.getElementById('scaleVal');
+const bitrateSlider = document.getElementById('bitrate');
+const bitrateVal = document.getElementById('bitrateVal');
+const transparentBg = document.getElementById('transparentBg');
+const stylePreset = document.getElementById('stylePreset');
 
 let animId = null;
 let startTime = 0;
+let batchQueue = [];
+let batchRunning = false;
+let batchAbort = false;
 const TAU = Math.PI * 2;
 
 function setStatus(msg, type = '') {
@@ -161,40 +277,146 @@ function setStatus(msg, type = '') {
   statusEl.className = 'status ' + type;
 }
 
+function updateSliders() {
+  speedVal.textContent = parseFloat(speedSlider.value).toFixed(1);
+  densityVal.textContent = densitySlider.value;
+  scaleVal.textContent = scaleSlider.value;
+  bitrateVal.textContent = bitrateSlider.value;
+}
+
+speedSlider.addEventListener('input', updateSliders);
+densitySlider.addEventListener('input', updateSliders);
+scaleSlider.addEventListener('input', updateSliders);
+bitrateSlider.addEventListener('input', updateSliders);
+
+const STYLE_PRESETS = {
+  minimal: { color1: '#ffffff', color2: '#a7d7c5', bgcolor: '#0b3d2e', speed: 0.8, density: 30, scale: 90 },
+  bold: { color1: '#ffd60a', color2: '#ff6b6b', bgcolor: '#0b3d2e', speed: 1.5, density: 80, scale: 110 },
+  neon: { color1: '#00ffe0', color2: '#ff00e0', bgcolor: '#050510', speed: 1.8, density: 70, scale: 100 },
+  corporate: { color1: '#00a8e8', color2: '#ffffff', bgcolor: '#0f2744', speed: 1, density: 50, scale: 100 },
+  greenscreen: { color1: '#ffffff', color2: '#000000', bgcolor: '#00ff00', speed: 1, density: 50, scale: 100 },
+  dark: { color1: '#ffd60a', color2: '#8892b0', bgcolor: '#020c1b', speed: 0.7, density: 40, scale: 95 }
+};
+
+stylePreset.addEventListener('change', () => {
+  const p = STYLE_PRESETS[stylePreset.value];
+  if (!p) return;
+  document.getElementById('color1').value = p.color1;
+  document.getElementById('color2').value = p.color2;
+  document.getElementById('bgcolor').value = p.bgcolor;
+  speedSlider.value = p.speed;
+  densitySlider.value = p.density;
+  scaleSlider.value = p.scale;
+  updateSliders();
+  saveSettings();
+  startPreview();
+});
+
 function getConfig() {
   const [w, h] = document.getElementById('resolution').value.split('x').map(Number);
   return {
     template: document.getElementById('template').value,
     color1: document.getElementById('color1').value,
     color2: document.getElementById('color2').value,
-    bgcolor: document.getElementById('bgcolor').value,
+    bgcolor: transparentBg.checked ? 'transparent' : document.getElementById('bgcolor').value,
     duration: parseFloat(document.getElementById('duration').value) || 5,
     fps: parseInt(document.getElementById('fps').value) || 30,
     width: w,
-    height: h
+    height: h,
+    speed: parseFloat(speedSlider.value) || 1,
+    density: parseFloat(densitySlider.value) / 100 || 0.5,
+    scale: parseFloat(scaleSlider.value) / 100 || 1,
+    bitrate: parseInt(bitrateSlider.value) || 12
   };
 }
 
+function saveSettings() {
+  const cfg = getConfig();
+  const settings = {
+    template: cfg.template,
+    color1: cfg.color1,
+    color2: cfg.color2,
+    bgcolor: document.getElementById('bgcolor').value,
+    duration: cfg.duration,
+    fps: cfg.fps,
+    resolution: document.getElementById('resolution').value,
+    speed: cfg.speed,
+    density: densitySlider.value,
+    scale: scaleSlider.value,
+    transparent: transparentBg.checked,
+    bitrate: cfg.bitrate,
+    stylePreset: stylePreset.value
+  };
+  try { localStorage.setItem('elkirom_settings', JSON.stringify(settings)); } catch (e) {}
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem('elkirom_settings');
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (s.template) document.getElementById('template').value = s.template;
+    if (s.color1) document.getElementById('color1').value = s.color1;
+    if (s.color2) document.getElementById('color2').value = s.color2;
+    if (s.bgcolor) document.getElementById('bgcolor').value = s.bgcolor;
+    if (s.duration) document.getElementById('duration').value = s.duration;
+    if (s.fps) document.getElementById('fps').value = s.fps;
+    if (s.resolution) document.getElementById('resolution').value = s.resolution;
+    if (s.speed) speedSlider.value = s.speed;
+    if (s.density) densitySlider.value = s.density;
+    if (s.scale) scaleSlider.value = s.scale;
+    if (s.transparent !== undefined) transparentBg.checked = s.transparent;
+    if (s.bitrate) bitrateSlider.value = s.bitrate;
+    if (s.stylePreset) stylePreset.value = s.stylePreset;
+    updateSliders();
+  } catch (e) {}
+}
+
+function randomChoice(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function randomColor() {
+  const letters = '0123456789ABCDEF';
+  let c = '#';
+  for (let i = 0; i < 6; i++) c += letters[Math.floor(Math.random() * 16)];
+  return c;
+}
+
+document.getElementById('btnRandom').addEventListener('click', () => {
+  const templates = Array.from(document.getElementById('template').options).map(o => o.value);
+  document.getElementById('template').value = randomChoice(templates);
+  document.getElementById('color1').value = randomColor();
+  document.getElementById('color2').value = randomColor();
+  document.getElementById('bgcolor').value = randomColor();
+  stylePreset.value = 'custom';
+  saveSettings();
+  startPreview();
+});
+
 function drawFrame(cfg, t) {
-  const { width: W, height: H, template, color1, color2, bgcolor } = cfg;
-  ctx.fillStyle = bgcolor;
-  ctx.fillRect(0, 0, W, H);
+  const { width: W, height: H, template, color1, color2, bgcolor, density, scale } = cfg;
+  const T = t * cfg.speed;
+  if (bgcolor === 'transparent') ctx.clearRect(0, 0, W, H);
+  else {
+    ctx.fillStyle = bgcolor;
+    ctx.fillRect(0, 0, W, H);
+  }
 
   const cx = W / 2, cy = H / 2;
-  const minDim = Math.min(W, H);
+  const minDim = Math.min(W, H) * scale;
 
   if (template === 'polystar') {
-    const count = 8;
+    const count = Math.round(8 * density * 2);
     for (let i = 0; i < count; i++) {
-      const angle = t * TAU + (i / count) * TAU;
+      const angle = T * TAU + (i / count) * TAU;
       const orbitR = minDim * 0.22;
       const x = cx + Math.cos(angle) * orbitR;
       const y = cy + Math.sin(angle) * orbitR;
-      const r = minDim * 0.06 + Math.sin(t * TAU + i) * minDim * 0.015;
+      const r = minDim * 0.06 + Math.sin(T * TAU + i) * minDim * 0.015;
       ctx.beginPath();
       const points = 6;
       for (let p = 0; p <= points * 2; p++) {
-        const a = (p / (points * 2)) * TAU + t * TAU * (i % 2 === 0 ? 1 : -1);
+        const a = (p / (points * 2)) * TAU + T * TAU * (i % 2 === 0 ? 1 : -1);
         const rad = p % 2 === 0 ? r : r * 0.45;
         const px = x + Math.cos(a) * rad;
         const py = y + Math.sin(a) * rad;
@@ -205,11 +427,11 @@ function drawFrame(cfg, t) {
       ctx.fill();
     }
   } else if (template === 'wavebar') {
-    const bars = 20;
+    const bars = Math.round(20 * density * 2);
     const spacing = (W - W * 0.1) / bars;
     for (let i = 0; i < bars; i++) {
       const phase = (i / bars) * TAU;
-      const h = (0.3 + (Math.sin(t * TAU + phase) + 1) * 0.35) * H;
+      const h = (0.3 + (Math.sin(T * TAU + phase) + 1) * 0.35) * H * scale;
       const x = W * 0.05 + i * spacing + spacing * 0.22;
       const w = spacing * 0.55;
       ctx.fillStyle = i % 2 === 0 ? color1 : color2;
@@ -220,11 +442,11 @@ function drawFrame(cfg, t) {
       ctx.fill();
     }
   } else if (template === 'orbit') {
-    const nodes = 10;
+    const nodes = Math.round(10 * density * 2);
     for (let i = 0; i < nodes; i++) {
-      const radius = minDim * (0.12 + i * 0.035);
+      const radius = minDim * (0.12 + i * 0.035) * 0.9;
       const dir = i % 2 === 0 ? 1 : -1;
-      const angle = t * TAU * dir + (i / nodes) * TAU;
+      const angle = T * TAU * dir + (i / nodes) * TAU;
       const x = cx + Math.cos(angle) * radius;
       const y = cy + Math.sin(angle) * radius;
       const r = minDim * 0.018 + (i % 3) * minDim * 0.008;
@@ -234,11 +456,11 @@ function drawFrame(cfg, t) {
       ctx.fill();
     }
   } else if (template === 'rings') {
-    const rings = 8;
+    const rings = Math.round(8 * density * 2);
     for (let i = 1; i <= rings; i++) {
-      const radius = minDim * (0.08 + i * 0.045);
+      const radius = minDim * (0.08 + i * 0.045 * 0.7);
       const dir = i % 2 === 0 ? 1 : -1;
-      const rotation = t * TAU * dir;
+      const rotation = T * TAU * dir;
       const arcLen = Math.PI * (0.5 + (i % 3) * 0.2);
       ctx.beginPath();
       ctx.arc(cx, cy, radius, rotation, rotation + arcLen);
@@ -251,12 +473,13 @@ function drawFrame(cfg, t) {
     const cell = minDim * 0.09;
     const cols = Math.ceil(W / cell) + 2;
     const rows = Math.ceil(H / (cell * 0.58)) + 2;
-    const offsetX = (t * cell * 2) % (cell * 2);
-    const offsetY = (t * cell * 1.16) % (cell * 1.16);
+    const offsetX = (T * cell * 2) % (cell * 2);
+    const offsetY = (T * cell * 1.16) % (cell * 1.16);
     ctx.lineWidth = minDim * 0.004;
     ctx.strokeStyle = color1;
-    for (let r = -2; r < rows; r++) {
-      for (let c = -2; c < cols; c++) {
+    const step = Math.max(1, Math.round(1 / density));
+    for (let r = -2; r < rows; r += step) {
+      for (let c = -2; c < cols; c += step) {
         const x = c * cell * 2 + ((r % 2) ? cell : 0) - offsetX;
         const y = r * cell * 0.58 - offsetY;
         const hw = cell * 0.5;
@@ -277,13 +500,13 @@ function drawFrame(cfg, t) {
       }
     }
   } else if (template === 'gradpulse') {
-    const grad = ctx.createRadialGradient(cx, cy, minDim * 0.02, cx, cy, minDim * (0.35 + Math.sin(t * TAU) * 0.08));
+    const grad = ctx.createRadialGradient(cx, cy, minDim * 0.02, cx, cy, minDim * (0.35 + Math.sin(T * TAU) * 0.08));
     grad.addColorStop(0, color1);
     grad.addColorStop(1, 'transparent');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
     for (let i = 0; i < 4; i++) {
-      const rr = minDim * (0.15 + i * 0.09) + Math.sin(t * TAU + i) * minDim * 0.02;
+      const rr = minDim * (0.15 + i * 0.09) + Math.sin(T * TAU + i) * minDim * 0.02;
       ctx.beginPath();
       ctx.arc(cx, cy, rr, 0, TAU);
       ctx.strokeStyle = i % 2 === 0 ? color2 : color1;
@@ -297,8 +520,9 @@ function drawFrame(cfg, t) {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(-Math.PI / 6);
-    const shift = (t * stripeW * 4) % (stripeW * 2);
-    for (let x = -W; x < W; x += stripeW * 2) {
+    const shift = (T * stripeW * 4) % (stripeW * 2);
+    const step = Math.max(1, Math.round(1 / density));
+    for (let x = -W; x < W; x += stripeW * 2 * step) {
       ctx.fillStyle = ((Math.floor(x / stripeW) % 2) === 0) ? color1 : color2;
       ctx.globalAlpha = 0.85;
       ctx.fillRect(x + shift, -H, stripeW, H * 2);
@@ -306,9 +530,9 @@ function drawFrame(cfg, t) {
     ctx.globalAlpha = 1;
     ctx.restore();
   } else if (template === 'concpulse') {
-    const count = 6;
+    const count = Math.round(6 * density * 2);
     for (let i = 0; i < count; i++) {
-      const phase = (t + i / count) % 1;
+      const phase = (T + i / count) % 1;
       const r = minDim * 0.05 + phase * minDim * 0.45;
       const alpha = 1 - phase;
       ctx.beginPath();
@@ -320,13 +544,14 @@ function drawFrame(cfg, t) {
     }
     ctx.globalAlpha = 1;
   } else if (template === 'dotmatrix') {
-    const cols = 14, rows = 8;
+    const cols = Math.round(14 * density * 2);
+    const rows = Math.round(8 * density * 2);
     const gapX = W / (cols + 1);
     const gapY = H / (rows + 1);
     for (let r = 1; r <= rows; r++) {
       for (let c = 1; c <= cols; c++) {
         const phase = (c / cols + r / rows) * 0.5;
-        const s = Math.sin(t * TAU + phase * TAU) * 0.5 + 0.5;
+        const s = Math.sin(T * TAU + phase * TAU) * 0.5 + 0.5;
         const radius = minDim * 0.012 + s * minDim * 0.022;
         ctx.beginPath();
         ctx.arc(c * gapX, r * gapY, radius, 0, TAU);
@@ -340,12 +565,13 @@ function drawFrame(cfg, t) {
     const radius = minDim * 0.09;
     const cols = Math.ceil(W / (radius * 1.5)) + 2;
     const rows = Math.ceil(H / (radius * 1.732)) + 2;
-    for (let r = -1; r < rows; r++) {
-      for (let c = -1; c < cols; c++) {
+    const step = Math.max(1, Math.round(1 / density));
+    for (let r = -1; r < rows; r += step) {
+      for (let c = -1; c < cols; c += step) {
         const x = c * radius * 1.5;
         const y = r * radius * 1.732 + (c % 2 ? radius * 0.866 : 0);
         const dist = Math.hypot(x - cx, y - cy) / minDim;
-        const s = Math.sin(t * TAU - dist * 6) * 0.5 + 0.5;
+        const s = Math.sin(T * TAU - dist * 6) * 0.5 + 0.5;
         const rad = radius * (0.55 + s * 0.35);
         ctx.beginPath();
         for (let p = 0; p < 6; p++) {
@@ -365,12 +591,13 @@ function drawFrame(cfg, t) {
     const size = minDim * 0.12;
     const cols = Math.ceil(W / (size * 2.2)) + 1;
     const rows = Math.ceil(H / (size * 2.2)) + 1;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
+    const step = Math.max(1, Math.round(1 / density));
+    for (let r = 0; r < rows; r += step) {
+      for (let c = 0; c < cols; c += step) {
         const bx = c * size * 2.2 + size;
         const by = r * size * 2.2 + size;
         const phase = ((c + r) % 3) / 3;
-        const rot = Math.sin(t * TAU + phase * TAU) * 0.4;
+        const rot = Math.sin(T * TAU + phase * TAU) * 0.4;
         const s = size * 0.7;
         ctx.save();
         ctx.translate(bx, by);
@@ -388,12 +615,13 @@ function drawFrame(cfg, t) {
     const size = minDim * 0.07;
     const cols = Math.ceil(W / (size * 1.6)) + 2;
     const rows = Math.ceil(H / (size * 1.6)) + 2;
-    const off = (t * size * 2) % (size * 1.6);
-    for (let r = -1; r < rows; r++) {
-      for (let c = -1; c < cols; c++) {
+    const off = (T * size * 2) % (size * 1.6);
+    const step = Math.max(1, Math.round(1 / density));
+    for (let r = -1; r < rows; r += step) {
+      for (let c = -1; c < cols; c += step) {
         const x = c * size * 1.6 + (r % 2 ? size * 0.8 : 0) - off;
         const y = r * size * 1.6;
-        const s = size * (0.5 + 0.2 * Math.sin(t * TAU + c + r));
+        const s = size * (0.5 + 0.2 * Math.sin(T * TAU + c + r));
         ctx.beginPath();
         ctx.moveTo(x, y - s);
         ctx.lineTo(x + s, y);
@@ -410,11 +638,12 @@ function drawFrame(cfg, t) {
     const size = minDim * 0.12;
     const cols = Math.ceil(W / size) + 1;
     const rows = Math.ceil(H / (size * 0.866)) + 1;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
+    const step = Math.max(1, Math.round(1 / density));
+    for (let r = 0; r < rows; r += step) {
+      for (let c = 0; c < cols; c += step) {
         const x = c * size + (r % 2 ? size / 2 : 0);
         const y = r * size * 0.866;
-        const s = 0.3 + 0.2 * Math.sin(t * TAU + c * 0.5 + r * 0.5);
+        const s = 0.3 + 0.2 * Math.sin(T * TAU + c * 0.5 + r * 0.5);
         ctx.beginPath();
         ctx.moveTo(x, y - size * s);
         ctx.lineTo(x + size * s, y + size * s);
@@ -427,24 +656,24 @@ function drawFrame(cfg, t) {
     }
     ctx.globalAlpha = 1;
   } else if (template === 'square') {
-    const count = 8;
+    const count = Math.round(8 * density * 2);
     for (let i = 0; i < count; i++) {
-      const s = minDim * (0.08 + i * 0.045) * (0.8 + 0.2 * Math.sin(t * TAU + i));
+      const s = minDim * (0.08 + i * 0.045) * (0.8 + 0.2 * Math.sin(T * TAU + i));
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(t * TAU * (i % 2 === 0 ? 1 : -1) * 0.5 + i * 0.3);
+      ctx.rotate(T * TAU * (i % 2 === 0 ? 1 : -1) * 0.5 + i * 0.3);
       ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
       ctx.lineWidth = minDim * 0.008;
       ctx.strokeRect(-s / 2, -s / 2, s, s);
       ctx.restore();
     }
   } else if (template === 'sine') {
-    const lines = 12;
+    const lines = Math.round(12 * density * 2);
     for (let i = 0; i < lines; i++) {
-      const y0 = H * (0.1 + 0.8 * i / (lines - 1));
+      const y0 = H * (0.1 + 0.8 * i / Math.max(1, lines - 1));
       ctx.beginPath();
       for (let x = 0; x <= W; x += W / 80) {
-        const y = y0 + Math.sin((x / W) * TAU * 3 + t * TAU + i) * minDim * 0.03;
+        const y = y0 + Math.sin((x / W) * TAU * 3 + T * TAU + i) * minDim * 0.03;
         x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
       ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
@@ -452,10 +681,10 @@ function drawFrame(cfg, t) {
       ctx.stroke();
     }
   } else if (template === 'radialburst') {
-    const rays = 24;
+    const rays = Math.round(24 * density * 2);
     for (let i = 0; i < rays; i++) {
-      const a = (i / rays) * TAU + t * TAU * (i % 2 === 0 ? 1 : -1) * 0.5;
-      const len = minDim * (0.2 + 0.2 * Math.abs(Math.sin(t * TAU + i)));
+      const a = (i / rays) * TAU + T * TAU * (i % 2 === 0 ? 1 : -1) * 0.5;
+      const len = minDim * (0.2 + 0.2 * Math.abs(Math.sin(T * TAU + i)));
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
@@ -464,14 +693,14 @@ function drawFrame(cfg, t) {
       ctx.stroke();
     }
   } else if (template === 'zigzag') {
-    const lines = 8;
+    const lines = Math.round(8 * density * 2);
     for (let i = 0; i < lines; i++) {
-      const y0 = H * (0.1 + 0.8 * i / (lines - 1));
+      const y0 = H * (0.1 + 0.8 * i / Math.max(1, lines - 1));
       ctx.beginPath();
       const seg = 12;
       for (let x = 0; x <= seg; x++) {
         const px = (x / seg) * W;
-        const py = y0 + (x % 2 === 0 ? -1 : 1) * minDim * 0.04 + Math.sin(t * TAU + i) * minDim * 0.02;
+        const py = y0 + (x % 2 === 0 ? -1 : 1) * minDim * 0.04 + Math.sin(T * TAU + i) * minDim * 0.02;
         x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
       }
       ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
@@ -479,11 +708,12 @@ function drawFrame(cfg, t) {
       ctx.stroke();
     }
   } else if (template === 'ribbon') {
-    for (let i = 0; i < 6; i++) {
+    const count = Math.round(6 * density * 2);
+    for (let i = 0; i < count; i++) {
       ctx.beginPath();
-      const yBase = H * (0.2 + 0.6 * i / 5);
+      const yBase = H * (0.2 + 0.6 * i / Math.max(1, count - 1));
       for (let x = 0; x <= W; x += W / 60) {
-        const y = yBase + Math.sin((x / W) * TAU * 2 + t * TAU + i) * minDim * 0.06;
+        const y = yBase + Math.sin((x / W) * TAU * 2 + T * TAU + i) * minDim * 0.06;
         x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
       ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
@@ -493,9 +723,9 @@ function drawFrame(cfg, t) {
     }
     ctx.globalAlpha = 1;
   } else if (template === 'spiraldots') {
-    const count = 60;
+    const count = Math.round(60 * density * 2);
     for (let i = 0; i < count; i++) {
-      const a = (i / count) * TAU * 3 + t * TAU;
+      const a = (i / count) * TAU * 3 + T * TAU;
       const r = minDim * (0.05 + 0.4 * (i / count));
       const x = cx + Math.cos(a) * r;
       const y = cy + Math.sin(a) * r;
@@ -505,22 +735,22 @@ function drawFrame(cfg, t) {
       ctx.fill();
     }
   } else if (template === 'starfield') {
-    const count = 100;
+    const count = Math.round(100 * density * 2);
     for (let i = 0; i < count; i++) {
       const seed = (i * 9301 + 49297) % 233280;
       const rx = (seed / 233280) * W;
       const ry = ((seed * 7) % 233280) / 233280 * H;
       const s = (i % 5) + 1;
       ctx.fillStyle = i % 2 === 0 ? color1 : color2;
-      ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * TAU + i));
+      ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(T * TAU + i));
       ctx.fillRect(rx, ry, s, s);
     }
     ctx.globalAlpha = 1;
   } else if (template === 'vortex') {
-    const count = 80;
+    const count = Math.round(80 * density * 2);
     for (let i = 0; i < count; i++) {
-      const a = (i / count) * TAU * 4 + t * TAU;
-      const r = minDim * 0.45 * (1 - (i / count)) + Math.sin(t * TAU + i) * minDim * 0.02;
+      const a = (i / count) * TAU * 4 + T * TAU;
+      const r = minDim * 0.45 * (1 - (i / count)) + Math.sin(T * TAU + i) * minDim * 0.02;
       const x = cx + Math.cos(a) * r;
       const y = cy + Math.sin(a) * r;
       ctx.beginPath();
@@ -538,6 +768,7 @@ function startPreview() {
   canvas.height = cfg.height;
   startTime = performance.now();
   setStatus(`Preview ${cfg.width}×${cfg.height}...`);
+  saveSettings();
 
   function loop(now) {
     const elapsed = ((now - startTime) / 1000) % cfg.duration;
@@ -548,6 +779,57 @@ function startPreview() {
   animId = requestAnimationFrame(loop);
 }
 
+async function recordVideo(cfg, filename) {
+  return new Promise((resolve, reject) => {
+    const stream = canvas.captureStream(cfg.fps);
+    let mime = 'video/webm;codecs=vp9';
+    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8';
+    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+
+    const recorder = new MediaRecorder(stream, {
+      mimeType: mime,
+      videoBitsPerSecond: cfg.bitrate * 1000000
+    });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      resolve();
+    };
+
+    recorder.onerror = reject;
+    recorder.start();
+    const start = performance.now();
+    const totalMs = cfg.duration * 1000;
+
+    function renderLoop(now) {
+      if (batchAbort) {
+        recorder.stop();
+        return;
+      }
+      const elapsed = now - start;
+      const t = Math.min(elapsed / totalMs, 0.999);
+      drawFrame(cfg, t);
+      if (elapsed < totalMs) {
+        requestAnimationFrame(renderLoop);
+      } else {
+        drawFrame(cfg, 1);
+        setTimeout(() => recorder.stop(), 100);
+      }
+    }
+    requestAnimationFrame(renderLoop);
+  });
+}
+
 async function renderAndDownload() {
   cancelAnimationFrame(animId);
   const cfg = getConfig();
@@ -555,68 +837,167 @@ async function renderAndDownload() {
   canvas.height = cfg.height;
   btnRender.disabled = true;
   setStatus('Menyiapkan render...');
-
-  const stream = canvas.captureStream(cfg.fps);
-  let mime = 'video/webm;codecs=vp9';
-  if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8';
-  if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
-
-  const recorder = new MediaRecorder(stream, {
-    mimeType: mime,
-    videoBitsPerSecond: cfg.width >= 3840 ? 40000000 : 12000000
-  });
-  const chunks = [];
-  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-
-  const done = new Promise(resolve => {
-    recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `elkirom_${cfg.template}_${cfg.width}x${cfg.height}.webm`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      resolve();
-    };
-  });
-
-  recorder.start();
-  const start = performance.now();
-  const totalMs = cfg.duration * 1000;
-
-  function renderLoop(now) {
-    const elapsed = now - start;
-    const t = Math.min(elapsed / totalMs, 0.999);
-    drawFrame(cfg, t);
-    if (elapsed < totalMs) {
-      requestAnimationFrame(renderLoop);
-    } else {
-      drawFrame(cfg, 1);
-      setTimeout(() => {
-        recorder.stop();
-      }, 100);
-    }
-  }
-  requestAnimationFrame(renderLoop);
-
-  await done;
-  setStatus(`Selesai! File WebM terunduh (${cfg.width}×${cfg.height}, ${cfg.duration}s).`, 'ok');
+  const filename = `elkirom_${cfg.template}_${cfg.width}x${cfg.height}.webm`;
+  await recordVideo(cfg, filename);
+  setStatus(`Selesai! File WebM terunduh.`, 'ok');
   btnRender.disabled = false;
 }
 
 btnPreview.addEventListener('click', startPreview);
 btnRender.addEventListener('click', renderAndDownload);
 
+const batchListEl = document.getElementById('batchList');
+const btnAddBatch = document.getElementById('btnAddBatch');
+const btnRenderBatch = document.getElementById('btnRenderBatch');
+const btnStopBatch = document.getElementById('btnStopBatch');
+const progressBar = document.getElementById('progressBar');
+const batchStatus = document.getElementById('batchStatus');
+
+function renderBatchList() {
+  batchListEl.innerHTML = '';
+  batchQueue.forEach((item, index) => {
+    const row = document.createElement('div');
+    row.className = 'batch-item';
+    row.innerHTML = `<span>${index + 1}. ${item.template} — ${item.width}x${item.height}, ${item.duration}s</span>`;
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Hapus';
+    removeBtn.addEventListener('click', () => {
+      batchQueue.splice(index, 1);
+      renderBatchList();
+    });
+    row.appendChild(removeBtn);
+    batchListEl.appendChild(row);
+  });
+}
+
+btnAddBatch.addEventListener('click', () => {
+  const cfg = getConfig();
+  batchQueue.push({ ...cfg });
+  renderBatchList();
+  batchStatus.textContent = `${batchQueue.length} kombinasi dalam antrian.`;
+});
+
+btnRenderBatch.addEventListener('click', async () => {
+  if (batchQueue.length === 0) {
+    batchStatus.textContent = 'Antrian kosong. Tambahkan kombinasi dulu.';
+    return;
+  }
+  if (batchRunning) return;
+  batchRunning = true;
+  batchAbort = false;
+  btnRenderBatch.disabled = true;
+  btnStopBatch.style.display = 'block';
+  cancelAnimationFrame(animId);
+
+  for (let i = 0; i < batchQueue.length; i++) {
+    if (batchAbort) break;
+    const item = batchQueue[i];
+    canvas.width = item.width;
+    canvas.height = item.height;
+    batchStatus.textContent = `Rendering ${i + 1}/${batchQueue.length}: ${item.template}...`;
+    progressBar.style.width = `${((i) / batchQueue.length) * 100}%`;
+    const filename = `elkirom_batch_${i + 1}_${item.template}_${item.width}x${item.height}.webm`;
+    await recordVideo(item, filename);
+  }
+
+  progressBar.style.width = '100%';
+  batchStatus.textContent = batchAbort ? 'Batch dihentikan.' : 'Semua batch selesai!';
+  batchRunning = false;
+  btnRenderBatch.disabled = false;
+  btnStopBatch.style.display = 'none';
+  startPreview();
+});
+
+btnStopBatch.addEventListener('click', () => {
+  batchAbort = true;
+});
+
+function csvEscape(text) {
+  if (text == null) return '';
+  const s = String(text).replace(/"/g, '""');
+  return /[",\n]/.test(s) ? `"${s}"` : s;
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+document.getElementById('btnDownloadCSV').addEventListener('click', () => {
+  const title = document.getElementById('metaTitle').value;
+  const desc = document.getElementById('metaDesc').value;
+  const kw = document.getElementById('metaKeywords').value;
+  const rows = [
+    ['Filename', 'Title', 'Keywords', 'Description'],
+    ['elkirom_output.webm', title, kw, desc]
+  ];
+  const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n');
+  downloadFile(csv, 'metadata_adobe_stock.csv', 'text/csv');
+});
+
+document.getElementById('btnDownloadCSV2').addEventListener('click', () => {
+  const title = document.getElementById('metaTitle').value;
+  const desc = document.getElementById('metaDesc').value;
+  const kw = document.getElementById('metaKeywords').value;
+  const rows = [
+    ['Description', 'Keywords', 'Filename', 'Title'],
+    [desc, kw, 'elkirom_output.webm', title]
+  ];
+  const csv = rows.map(r => r.map(csvEscape).join(',')).join('\n');
+  downloadFile(csv, 'metadata_shutterstock.csv', 'text/csv');
+});
+
+document.getElementById('btnSavePreset').addEventListener('click', () => {
+  const cfg = getConfig();
+  downloadFile(JSON.stringify(cfg, null, 2), 'elkirom_preset.json', 'application/json');
+});
+
+document.getElementById('importPreset').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const cfg = JSON.parse(ev.target.result);
+      if (cfg.template) document.getElementById('template').value = cfg.template;
+      if (cfg.color1) document.getElementById('color1').value = cfg.color1;
+      if (cfg.color2) document.getElementById('color2').value = cfg.color2;
+      if (cfg.bgcolor && cfg.bgcolor !== 'transparent') document.getElementById('bgcolor').value = cfg.bgcolor;
+      if (cfg.duration) document.getElementById('duration').value = cfg.duration;
+      if (cfg.fps) document.getElementById('fps').value = cfg.fps;
+      if (cfg.width && cfg.height) document.getElementById('resolution').value = `${cfg.width}x${cfg.height}`;
+      if (cfg.speed) speedSlider.value = cfg.speed;
+      if (cfg.density) densitySlider.value = Math.round(cfg.density * 100);
+      if (cfg.scale) scaleSlider.value = Math.round(cfg.scale * 100);
+      if (cfg.bitrate) bitrateSlider.value = cfg.bitrate;
+      transparentBg.checked = cfg.bgcolor === 'transparent';
+      updateSliders();
+      saveSettings();
+      startPreview();
+      alert('Preset berhasil dimuat.');
+    } catch (err) {
+      alert('Gagal membaca file JSON.');
+    }
+  };
+  reader.readAsText(file);
+});
+
+updateSliders();
+loadSettings();
+window.addEventListener('load', () => {
+  startPreview();
+  renderBatchList();
+});
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(err => console.log('SW gagal:', err));
   });
 }
-
-window.addEventListener('load', startPreview);
 </script>
 </body>
 </html>
