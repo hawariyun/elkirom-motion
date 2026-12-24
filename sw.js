@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elkirom-v8';
+const CACHE_NAME = 'elkirom-v9';
 const ASSETS = [
   './',
   './index.html',
