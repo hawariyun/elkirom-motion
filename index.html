@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El-Kirom Community - Motion Studio Mini</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b3d2e">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, sans-serif;
+    background: #0b3d2e; color: #f8f9fa;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header {
+    padding: 12px 16px; background: #0f5132;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #1f7a5a;
+  }
+  header h1 { font-size: 16px; margin: 0; color: #ffd60a; }
+  header span { font-size: 12px; color: #a7d7c5; }
+  main {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 12px; gap: 12px; max-width: 900px; margin: 0 auto; width: 100%;
+  }
+  .panel {
+    background: #12503c; border: 1px solid #1f7a5a;
+    border-radius: 10px; padding: 12px;
+  }
+  .panel h2 {
+    font-size: 13px; margin: 0 0 10px; color: #ffd60a;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  label {
+    display: block; font-size: 12px; color: #a7d7c5; margin: 8px 0 4px;
+  }
+  select, input[type="range"], input[type="number"] {
+    width: 100%; padding: 8px; border-radius: 6px;
+    border: 1px solid #1f7a5a; background: #0b3d2e; color: #f8f9fa;
+    font-size: 13px;
+  }
+  input[type="color"] {
+    width: 100%; height: 36px; border: none; border-radius: 6px;
+    background: transparent; cursor: pointer;
+  }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  canvas {
+    width: 100%; height: auto; border-radius: 8px;
+    background: #06251c; border: 1px solid #1f7a5a; display: block;
+  }
+  button {
+    width: 100%; padding: 12px; border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    background: #ffd60a; color: #0b3d2e; margin-top: 10px;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.secondary {
+    background: transparent; color: #ffd60a; border: 1px solid #ffd60a;
+  }
+  .status {
+    font-size: 12px; color: #a7d7c5; margin-top: 8px; min-height: 16px;
+  }
+  .status.ok { color: #22c55e; }
+  .status.err { color: #ff6b6b; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>EL-KIROM COMMUNITY</h1>
+    <span>Motion Studio v0.1 — by El-Kirom</span>
+  </div>
+</header>
+<main>
+  <div class="panel">
+    <h2>1. Template</h2>
+    <select id="template">
+      <option value="polystar">Polystar Berputar</option>
+      <option value="wavebar">Wave Bar</option>
+      <option value="orbit">Orbit Nodes</option>
+      <option value="rings">Rings Trim</option>
+    </select>
+    <label>Warna Utama</label>
+    <input type="color" id="color1" value="#ffd60a">
+    <label>Warna Aksen</label>
+    <input type="color" id="color2" value="#22c55e">
+  </div>
+
+  <div class="panel">
+    <h2>2. Output</h2>
+    <div class="row">
+      <div>
+        <label>Durasi (detik)</label>
+        <input type="number" id="duration" value="5" min="1" max="15">
+      </div>
+      <div>
+        <label>FPS</label>
+        <input type="number" id="fps" value="30" min="15" max="60">
+      </div>
+    </div>
+    <label>Resolusi</label>
+    <select id="resolution">
+      <option value="1280x720">720p (1280×720) - cepat</option>
+      <option value="1920x1080">1080p (1920×1080)</option>
+      <option value="2560x1440">1440p (2560×1440)</option>
+      <option value="3840x2160">4K (3840×2160) - berat</option>
+    </select>
+  </div>
+
+  <div class="panel">
+    <h2>3. Preview</h2>
+    <canvas id="canvas" width="1280" height="720"></canvas>
+    <div class="status" id="status">Siap.</div>
+    <button id="btnPreview" class="secondary">Preview</button>
+    <button id="btnRender">Render &amp; Download WebM</button>
+  </div>
+</main>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const statusEl = document.getElementById('status');
+const btnPreview = document.getElementById('btnPreview');
+const btnRender = document.getElementById('btnRender');
+
+let animId = null;
+let startTime = 0;
+
+function setStatus(msg, type = '') {
+  statusEl.textContent = msg;
+  statusEl.className = 'status ' + type;
+}
+
+function getConfig() {
+  const [w, h] = document.getElementById('resolution').value.split('x').map(Number);
+  return {
+    template: document.getElementById('template').value,
+    color1: document.getElementById('color1').value,
+    color2: document.getElementById('color2').value,
+    duration: parseFloat(document.getElementById('duration').value) || 5,
+    fps: parseInt(document.getElementById('fps').value) || 30,
+    width: w,
+    height: h
+  };
+}
+
+function drawFrame(cfg, t) {
+  const { width: W, height: H, template, color1, color2 } = cfg;
+  ctx.fillStyle = '#0b3d2e';
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H / 2;
+  const minDim = Math.min(W, H);
+
+  if (template === 'polystar') {
+    const count = 8;
+    for (let i = 0; i < count; i++) {
+      const angle = t * Math.PI * 2 + (i / count) * Math.PI * 2;
+      const orbitR = minDim * 0.22;
+      const x = cx + Math.cos(angle) * orbitR;
+      const y = cy + Math.sin(angle) * orbitR;
+      const r = minDim * 0.06 + Math.sin(t * Math.PI * 2 + i) * minDim * 0.015;
+      ctx.beginPath();
+      const points = 6;
+      for (let p = 0; p <= points * 2; p++) {
+        const a = (p / (points * 2)) * Math.PI * 2 + t * Math.PI * 2 * (i % 2 === 0 ? 1 : -1);
+        const rad = p % 2 === 0 ? r : r * 0.45;
+        const px = x + Math.cos(a) * rad;
+        const py = y + Math.sin(a) * rad;
+        p === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
+      ctx.fill();
+    }
+  } else if (template === 'wavebar') {
+    const bars = 20;
+    const spacing = (W - W * 0.1) / bars;
+    for (let i = 0; i < bars; i++) {
+      const phase = (i / bars) * Math.PI * 2;
+      const h = (0.3 + (Math.sin(t * Math.PI * 2 + phase) + 1) * 0.35) * H;
+      const x = W * 0.05 + i * spacing + spacing * 0.22;
+      const w = spacing * 0.55;
+      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
+      ctx.beginPath();
+      const r = w * 0.4;
+      ctx.roundRect(x, cy - h / 2, w, h, r);
+      ctx.fill();
+    }
+  } else if (template === 'orbit') {
+    const nodes = 10;
+    for (let i = 0; i < nodes; i++) {
+      const radius = minDim * (0.12 + i * 0.035);
+      const dir = i % 2 === 0 ? 1 : -1;
+      const angle = t * Math.PI * 2 * dir + (i / nodes) * Math.PI * 2;
+      const x = cx + Math.cos(angle) * radius;
+      const y = cy + Math.sin(angle) * radius;
+      const r = minDim * 0.018 + (i % 3) * minDim * 0.008;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
+      ctx.fill();
+    }
+  } else if (template === 'rings') {
+    const rings = 8;
+    for (let i = 1; i <= rings; i++) {
+      const radius = minDim * (0.08 + i * 0.045);
+      const dir = i % 2 === 0 ? 1 : -1;
+      const rotation = t * Math.PI * 2 * dir;
+      const arcLen = Math.PI * (0.5 + (i % 3) * 0.2);
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, rotation, rotation + arcLen);
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.012;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+  }
+}
+
+function startPreview() {
+  cancelAnimationFrame(animId);
+  const cfg = getConfig();
+  canvas.width = cfg.width;
+  canvas.height = cfg.height;
+  startTime = performance.now();
+  setStatus(`Preview ${cfg.width}×${cfg.height}...`);
+
+  function loop(now) {
+    const elapsed = ((now - startTime) / 1000) % cfg.duration;
+    const t = elapsed / cfg.duration;
+    drawFrame(cfg, t);
+    animId = requestAnimationFrame(loop);
+  }
+  animId = requestAnimationFrame(loop);
+}
+
+async function renderAndDownload() {
+  cancelAnimationFrame(animId);
+  const cfg = getConfig();
+  canvas.width = cfg.width;
+  canvas.height = cfg.height;
+  btnRender.disabled = true;
+  setStatus('Menyiapkan render...');
+
+  const stream = canvas.captureStream(cfg.fps);
+  let mime = 'video/webm;codecs=vp9';
+  if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8';
+  if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+
+  const recorder = new MediaRecorder(stream, {
+    mimeType: mime,
+    videoBitsPerSecond: cfg.width >= 3840 ? 40000000 : 12000000
+  });
+  const chunks = [];
+  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+  const done = new Promise(resolve => {
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `elkirom_${cfg.template}_${cfg.width}x${cfg.height}.webm`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      resolve();
+    };
+  });
+
+  recorder.start();
+  const start = performance.now();
+  const totalMs = cfg.duration * 1000;
+
+  function renderLoop(now) {
+    const elapsed = now - start;
+    const t = Math.min(elapsed / totalMs, 0.999);
+    drawFrame(cfg, t);
+    if (elapsed < totalMs) {
+      requestAnimationFrame(renderLoop);
+    } else {
+      drawFrame(cfg, 1);
+      setTimeout(() => {
+        recorder.stop();
+      }, 100);
+    }
+  }
+  requestAnimationFrame(renderLoop);
+
+  await done;
+  setStatus(`Selesai! File WebM terunduh (${cfg.width}×${cfg.height}, ${cfg.duration}s).`, 'ok');
+  btnRender.disabled = false;
+}
+
+btnPreview.addEventListener('click', startPreview);
+btnRender.addEventListener('click', renderAndDownload);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.log('SW gagal:', err));
+  });
+}
+
+window.addEventListener('load', startPreview);
+</script>
+</body>
+</html>
