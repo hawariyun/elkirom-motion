@@ -70,22 +70,49 @@
 <header>
   <div>
     <h1>EL-KIROM COMMUNITY</h1>
-    <span>Motion Studio v0.1 — by El-Kirom</span>
+    <span>Motion Studio v0.3 — 18 Templates</span>
   </div>
 </header>
 <main>
   <div class="panel">
     <h2>1. Template</h2>
     <select id="template">
-      <option value="polystar">Polystar Berputar</option>
-      <option value="wavebar">Wave Bar</option>
-      <option value="orbit">Orbit Nodes</option>
-      <option value="rings">Rings Trim</option>
+      <optgroup label="Geometri">
+        <option value="isogrid">Isometric Grid</option>
+        <option value="cube">Cube Tumble</option>
+        <option value="diamond">Diamond Lattice</option>
+        <option value="triangle">Triangle Mosaic</option>
+        <option value="square">Square Spiral</option>
+        <option value="hexwave">Hexagon Wave</option>
+      </optgroup>
+      <optgroup label="Garis &amp; Gelombang">
+        <option value="wavebar">Wave Bar</option>
+        <option value="stripes">Diagonal Stripes</option>
+        <option value="sine">Sine Lines</option>
+        <option value="radialburst">Radial Burst</option>
+        <option value="zigzag">Zigzag Flow</option>
+        <option value="ribbon">Ribbon Wave</option>
+      </optgroup>
+      <optgroup label="Titik &amp; Partikel">
+        <option value="orbit">Orbit Nodes</option>
+        <option value="dotmatrix">Dot Matrix</option>
+        <option value="spiraldots">Spiral Dots</option>
+        <option value="starfield">Starfield</option>
+        <option value="vortex">Vortex Dots</option>
+      </optgroup>
+      <optgroup label="Abstrak &amp; Bentuk">
+        <option value="polystar">Polystar Berputar</option>
+        <option value="rings">Rings Trim</option>
+        <option value="gradpulse">Gradient Pulse</option>
+        <option value="concpulse">Concentric Pulse</option>
+      </optgroup>
     </select>
     <label>Warna Utama</label>
     <input type="color" id="color1" value="#ffd60a">
     <label>Warna Aksen</label>
     <input type="color" id="color2" value="#22c55e">
+    <label>Warna Latar</label>
+    <input type="color" id="bgcolor" value="#0b3d2e">
   </div>
 
   <div class="panel">
@@ -127,6 +154,7 @@ const btnRender = document.getElementById('btnRender');
 
 let animId = null;
 let startTime = 0;
+const TAU = Math.PI * 2;
 
 function setStatus(msg, type = '') {
   statusEl.textContent = msg;
@@ -139,6 +167,7 @@ function getConfig() {
     template: document.getElementById('template').value,
     color1: document.getElementById('color1').value,
     color2: document.getElementById('color2').value,
+    bgcolor: document.getElementById('bgcolor').value,
     duration: parseFloat(document.getElementById('duration').value) || 5,
     fps: parseInt(document.getElementById('fps').value) || 30,
     width: w,
@@ -147,8 +176,8 @@ function getConfig() {
 }
 
 function drawFrame(cfg, t) {
-  const { width: W, height: H, template, color1, color2 } = cfg;
-  ctx.fillStyle = '#0b3d2e';
+  const { width: W, height: H, template, color1, color2, bgcolor } = cfg;
+  ctx.fillStyle = bgcolor;
   ctx.fillRect(0, 0, W, H);
 
   const cx = W / 2, cy = H / 2;
@@ -157,15 +186,15 @@ function drawFrame(cfg, t) {
   if (template === 'polystar') {
     const count = 8;
     for (let i = 0; i < count; i++) {
-      const angle = t * Math.PI * 2 + (i / count) * Math.PI * 2;
+      const angle = t * TAU + (i / count) * TAU;
       const orbitR = minDim * 0.22;
       const x = cx + Math.cos(angle) * orbitR;
       const y = cy + Math.sin(angle) * orbitR;
-      const r = minDim * 0.06 + Math.sin(t * Math.PI * 2 + i) * minDim * 0.015;
+      const r = minDim * 0.06 + Math.sin(t * TAU + i) * minDim * 0.015;
       ctx.beginPath();
       const points = 6;
       for (let p = 0; p <= points * 2; p++) {
-        const a = (p / (points * 2)) * Math.PI * 2 + t * Math.PI * 2 * (i % 2 === 0 ? 1 : -1);
+        const a = (p / (points * 2)) * TAU + t * TAU * (i % 2 === 0 ? 1 : -1);
         const rad = p % 2 === 0 ? r : r * 0.45;
         const px = x + Math.cos(a) * rad;
         const py = y + Math.sin(a) * rad;
@@ -179,14 +208,15 @@ function drawFrame(cfg, t) {
     const bars = 20;
     const spacing = (W - W * 0.1) / bars;
     for (let i = 0; i < bars; i++) {
-      const phase = (i / bars) * Math.PI * 2;
-      const h = (0.3 + (Math.sin(t * Math.PI * 2 + phase) + 1) * 0.35) * H;
+      const phase = (i / bars) * TAU;
+      const h = (0.3 + (Math.sin(t * TAU + phase) + 1) * 0.35) * H;
       const x = W * 0.05 + i * spacing + spacing * 0.22;
       const w = spacing * 0.55;
       ctx.fillStyle = i % 2 === 0 ? color1 : color2;
       ctx.beginPath();
       const r = w * 0.4;
-      ctx.roundRect(x, cy - h / 2, w, h, r);
+      if (ctx.roundRect) ctx.roundRect(x, cy - h / 2, w, h, r);
+      else ctx.rect(x, cy - h / 2, w, h);
       ctx.fill();
     }
   } else if (template === 'orbit') {
@@ -194,12 +224,12 @@ function drawFrame(cfg, t) {
     for (let i = 0; i < nodes; i++) {
       const radius = minDim * (0.12 + i * 0.035);
       const dir = i % 2 === 0 ? 1 : -1;
-      const angle = t * Math.PI * 2 * dir + (i / nodes) * Math.PI * 2;
+      const angle = t * TAU * dir + (i / nodes) * TAU;
       const x = cx + Math.cos(angle) * radius;
       const y = cy + Math.sin(angle) * radius;
       const r = minDim * 0.018 + (i % 3) * minDim * 0.008;
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.arc(x, y, r, 0, TAU);
       ctx.fillStyle = i % 2 === 0 ? color1 : color2;
       ctx.fill();
     }
@@ -208,7 +238,7 @@ function drawFrame(cfg, t) {
     for (let i = 1; i <= rings; i++) {
       const radius = minDim * (0.08 + i * 0.045);
       const dir = i % 2 === 0 ? 1 : -1;
-      const rotation = t * Math.PI * 2 * dir;
+      const rotation = t * TAU * dir;
       const arcLen = Math.PI * (0.5 + (i % 3) * 0.2);
       ctx.beginPath();
       ctx.arc(cx, cy, radius, rotation, rotation + arcLen);
@@ -216,6 +246,287 @@ function drawFrame(cfg, t) {
       ctx.lineWidth = minDim * 0.012;
       ctx.lineCap = 'round';
       ctx.stroke();
+    }
+  } else if (template === 'isogrid') {
+    const cell = minDim * 0.09;
+    const cols = Math.ceil(W / cell) + 2;
+    const rows = Math.ceil(H / (cell * 0.58)) + 2;
+    const offsetX = (t * cell * 2) % (cell * 2);
+    const offsetY = (t * cell * 1.16) % (cell * 1.16);
+    ctx.lineWidth = minDim * 0.004;
+    ctx.strokeStyle = color1;
+    for (let r = -2; r < rows; r++) {
+      for (let c = -2; c < cols; c++) {
+        const x = c * cell * 2 + ((r % 2) ? cell : 0) - offsetX;
+        const y = r * cell * 0.58 - offsetY;
+        const hw = cell * 0.5;
+        const hh = cell * 0.29;
+        ctx.beginPath();
+        ctx.moveTo(x, y - hh);
+        ctx.lineTo(x + hw, y);
+        ctx.lineTo(x, y + hh);
+        ctx.lineTo(x - hw, y);
+        ctx.closePath();
+        if ((r + c) % 3 === 0) {
+          ctx.fillStyle = color2;
+          ctx.globalAlpha = 0.25;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.stroke();
+      }
+    }
+  } else if (template === 'gradpulse') {
+    const grad = ctx.createRadialGradient(cx, cy, minDim * 0.02, cx, cy, minDim * (0.35 + Math.sin(t * TAU) * 0.08));
+    grad.addColorStop(0, color1);
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 4; i++) {
+      const rr = minDim * (0.15 + i * 0.09) + Math.sin(t * TAU + i) * minDim * 0.02;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr, 0, TAU);
+      ctx.strokeStyle = i % 2 === 0 ? color2 : color1;
+      ctx.lineWidth = minDim * 0.006;
+      ctx.globalAlpha = 0.6;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  } else if (template === 'stripes') {
+    const stripeW = W * 0.06;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-Math.PI / 6);
+    const shift = (t * stripeW * 4) % (stripeW * 2);
+    for (let x = -W; x < W; x += stripeW * 2) {
+      ctx.fillStyle = ((Math.floor(x / stripeW) % 2) === 0) ? color1 : color2;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(x + shift, -H, stripeW, H * 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  } else if (template === 'concpulse') {
+    const count = 6;
+    for (let i = 0; i < count; i++) {
+      const phase = (t + i / count) % 1;
+      const r = minDim * 0.05 + phase * minDim * 0.45;
+      const alpha = 1 - phase;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, TAU);
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = minDim * 0.012 * (1 - phase * 0.5);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'dotmatrix') {
+    const cols = 14, rows = 8;
+    const gapX = W / (cols + 1);
+    const gapY = H / (rows + 1);
+    for (let r = 1; r <= rows; r++) {
+      for (let c = 1; c <= cols; c++) {
+        const phase = (c / cols + r / rows) * 0.5;
+        const s = Math.sin(t * TAU + phase * TAU) * 0.5 + 0.5;
+        const radius = minDim * 0.012 + s * minDim * 0.022;
+        ctx.beginPath();
+        ctx.arc(c * gapX, r * gapY, radius, 0, TAU);
+        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
+        ctx.globalAlpha = 0.35 + s * 0.65;
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'hexwave') {
+    const radius = minDim * 0.09;
+    const cols = Math.ceil(W / (radius * 1.5)) + 2;
+    const rows = Math.ceil(H / (radius * 1.732)) + 2;
+    for (let r = -1; r < rows; r++) {
+      for (let c = -1; c < cols; c++) {
+        const x = c * radius * 1.5;
+        const y = r * radius * 1.732 + (c % 2 ? radius * 0.866 : 0);
+        const dist = Math.hypot(x - cx, y - cy) / minDim;
+        const s = Math.sin(t * TAU - dist * 6) * 0.5 + 0.5;
+        const rad = radius * (0.55 + s * 0.35);
+        ctx.beginPath();
+        for (let p = 0; p < 6; p++) {
+          const a = (p / 6) * TAU;
+          const px = x + Math.cos(a) * rad;
+          const py = y + Math.sin(a) * rad;
+          p === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
+        ctx.globalAlpha = 0.25 + s * 0.55;
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'cube') {
+    const size = minDim * 0.12;
+    const cols = Math.ceil(W / (size * 2.2)) + 1;
+    const rows = Math.ceil(H / (size * 2.2)) + 1;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const bx = c * size * 2.2 + size;
+        const by = r * size * 2.2 + size;
+        const phase = ((c + r) % 3) / 3;
+        const rot = Math.sin(t * TAU + phase * TAU) * 0.4;
+        const s = size * 0.7;
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(rot);
+        ctx.fillStyle = color1;
+        ctx.fillRect(-s / 2, -s / 2, s, s * 0.6);
+        ctx.fillStyle = color2;
+        ctx.globalAlpha = 0.7;
+        ctx.fillRect(-s / 2, s * 0.1, s, s * 0.6);
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+    }
+  } else if (template === 'diamond') {
+    const size = minDim * 0.07;
+    const cols = Math.ceil(W / (size * 1.6)) + 2;
+    const rows = Math.ceil(H / (size * 1.6)) + 2;
+    const off = (t * size * 2) % (size * 1.6);
+    for (let r = -1; r < rows; r++) {
+      for (let c = -1; c < cols; c++) {
+        const x = c * size * 1.6 + (r % 2 ? size * 0.8 : 0) - off;
+        const y = r * size * 1.6;
+        const s = size * (0.5 + 0.2 * Math.sin(t * TAU + c + r));
+        ctx.beginPath();
+        ctx.moveTo(x, y - s);
+        ctx.lineTo(x + s, y);
+        ctx.lineTo(x, y + s);
+        ctx.lineTo(x - s, y);
+        ctx.closePath();
+        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
+        ctx.globalAlpha = 0.5;
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'triangle') {
+    const size = minDim * 0.12;
+    const cols = Math.ceil(W / size) + 1;
+    const rows = Math.ceil(H / (size * 0.866)) + 1;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = c * size + (r % 2 ? size / 2 : 0);
+        const y = r * size * 0.866;
+        const s = 0.3 + 0.2 * Math.sin(t * TAU + c * 0.5 + r * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x, y - size * s);
+        ctx.lineTo(x + size * s, y + size * s);
+        ctx.lineTo(x - size * s, y + size * s);
+        ctx.closePath();
+        ctx.fillStyle = (c + r) % 2 === 0 ? color1 : color2;
+        ctx.globalAlpha = 0.6;
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'square') {
+    const count = 8;
+    for (let i = 0; i < count; i++) {
+      const s = minDim * (0.08 + i * 0.045) * (0.8 + 0.2 * Math.sin(t * TAU + i));
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * TAU * (i % 2 === 0 ? 1 : -1) * 0.5 + i * 0.3);
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.008;
+      ctx.strokeRect(-s / 2, -s / 2, s, s);
+      ctx.restore();
+    }
+  } else if (template === 'sine') {
+    const lines = 12;
+    for (let i = 0; i < lines; i++) {
+      const y0 = H * (0.1 + 0.8 * i / (lines - 1));
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += W / 80) {
+        const y = y0 + Math.sin((x / W) * TAU * 3 + t * TAU + i) * minDim * 0.03;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.004;
+      ctx.stroke();
+    }
+  } else if (template === 'radialburst') {
+    const rays = 24;
+    for (let i = 0; i < rays; i++) {
+      const a = (i / rays) * TAU + t * TAU * (i % 2 === 0 ? 1 : -1) * 0.5;
+      const len = minDim * (0.2 + 0.2 * Math.abs(Math.sin(t * TAU + i)));
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.004;
+      ctx.stroke();
+    }
+  } else if (template === 'zigzag') {
+    const lines = 8;
+    for (let i = 0; i < lines; i++) {
+      const y0 = H * (0.1 + 0.8 * i / (lines - 1));
+      ctx.beginPath();
+      const seg = 12;
+      for (let x = 0; x <= seg; x++) {
+        const px = (x / seg) * W;
+        const py = y0 + (x % 2 === 0 ? -1 : 1) * minDim * 0.04 + Math.sin(t * TAU + i) * minDim * 0.02;
+        x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.005;
+      ctx.stroke();
+    }
+  } else if (template === 'ribbon') {
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      const yBase = H * (0.2 + 0.6 * i / 5);
+      for (let x = 0; x <= W; x += W / 60) {
+        const y = yBase + Math.sin((x / W) * TAU * 2 + t * TAU + i) * minDim * 0.06;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = i % 2 === 0 ? color1 : color2;
+      ctx.lineWidth = minDim * 0.02;
+      ctx.globalAlpha = 0.5;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'spiraldots') {
+    const count = 60;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU * 3 + t * TAU;
+      const r = minDim * (0.05 + 0.4 * (i / count));
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      ctx.beginPath();
+      ctx.arc(x, y, minDim * 0.008 + (i / count) * minDim * 0.01, 0, TAU);
+      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
+      ctx.fill();
+    }
+  } else if (template === 'starfield') {
+    const count = 100;
+    for (let i = 0; i < count; i++) {
+      const seed = (i * 9301 + 49297) % 233280;
+      const rx = (seed / 233280) * W;
+      const ry = ((seed * 7) % 233280) / 233280 * H;
+      const s = (i % 5) + 1;
+      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
+      ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * TAU + i));
+      ctx.fillRect(rx, ry, s, s);
+    }
+    ctx.globalAlpha = 1;
+  } else if (template === 'vortex') {
+    const count = 80;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU * 4 + t * TAU;
+      const r = minDim * 0.45 * (1 - (i / count)) + Math.sin(t * TAU + i) * minDim * 0.02;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      ctx.beginPath();
+      ctx.arc(x, y, minDim * 0.01, 0, TAU);
+      ctx.fillStyle = i % 2 === 0 ? color1 : color2;
+      ctx.fill();
     }
   }
 }
