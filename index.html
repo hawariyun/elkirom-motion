@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>El-Kirom Community - Motion Studio v1.7</title>
+<title>El-Kirom Community - Motion Studio v1.8</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1020">
 <link rel="icon" href="icon-192.png">
@@ -72,6 +72,13 @@
   .render-box .big-progress{height:10px;background:#0b1020;border-radius:5px;margin:14px 0 8px;overflow:hidden;border:1px solid #24314d}
   .render-box .big-progress>div{height:100%;width:0%;background:linear-gradient(90deg,#2f6bff,#22c55e)}
   .render-box .pct{font-size:13px;color:#6ea8ff;font-weight:700}
+  .code-controls{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .code-controls button{flex:1;margin-top:0;min-width:120px}
+  #codePreview{width:100%;aspect-ratio:16/9;height:auto;min-height:320px;border:1px solid #24314d;border-radius:8px;margin-top:8px;background:#000}
+  .code-fullscreen{position:fixed;inset:0;z-index:2000;background:#000;display:none;align-items:center;justify-content:center}
+  .code-fullscreen.show{display:flex}
+  .code-fullscreen iframe{width:100vw;height:100vh;border:none;background:#000}
+  .code-fullscreen .close-fs{position:absolute;top:12px;right:12px;z-index:2001;background:#ef4444;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -83,7 +90,7 @@
     </svg>
     <div>
       <h1>EL-KIROM COMMUNITY</h1>
-      <span>Motion Studio v1.7 — Multi-Provider AI</span>
+      <span>Motion Studio v1.8 — Code Sandbox Pro</span>
     </div>
   </div>
 </header>
@@ -173,11 +180,16 @@
 
   <div class="panel" id="panel-code" style="grid-column:1 / -1;display:none;">
     <h2>Code Sandbox</h2>
-    <label>Tempel HTML/JS Animasi</label><textarea id="codeInput" placeholder="<!DOCTYPE html>..."></textarea>
-    <button id="btnRunCode" class="primary">Preview Code</button>
-    <button id="btnSaveCode" class="secondary">Simpan Code ke Antrean</button>
+    <label>Tempel HTML/JS Animasi</label>
+    <textarea id="codeInput" placeholder="<!DOCTYPE html>..."></textarea>
+    <div class="code-controls">
+      <button id="btnRunCode" class="primary">Preview Code</button>
+      <button id="btnSaveCode" class="secondary">Simpan Code ke Antrean</button>
+      <button id="btnFullscreenCode" class="secondary">Fullscreen</button>
+      <button id="btnRenderIframe" class="primary">Render Iframe ke WebM</button>
+    </div>
     <div class="batch-list" id="codeList"></div>
-    <iframe id="codePreview" sandbox="allow-scripts allow-same-origin" style="width:100%;height:360px;border:1px solid #24314d;border-radius:8px;margin-top:8px;background:#000;"></iframe>
+    <iframe id="codePreview" sandbox="allow-scripts allow-same-origin"></iframe>
   </div>
 
   <div class="panel" id="panel-audio" style="grid-column:1 / -1;display:none;">
@@ -195,7 +207,7 @@
       <p><b>Metadata:</b> auto-suggest &amp; CSV 6 platform.</p>
       <p><b>AI Brief Lite:</b> offline, ketik ide → preset otomatis.</p>
       <p><b>API &amp; Prompt:</b> pilih provider, simpan key, buat prompt, klik <code>Generate via AI</code> → hasil masuk Code Sandbox.</p>
-      <p><b>Code Sandbox:</b> preview kode HTML/JS di iframe sandbox.</p>
+      <p><b>Code Sandbox:</b> preview kode HTML/JS di iframe, fullscreen, dan render iframe ke WebM (butuh canvas di dalam kode).</p>
       <p><b>Audio Reactive:</b> upload audio untuk animasi reaktif.</p>
     </div>
   </div>
@@ -309,6 +321,11 @@
   </div>
 </div>
 
+<div class="code-fullscreen" id="codeFullscreen">
+  <button class="close-fs" id="btnCloseFullscreen">Tutup</button>
+  <iframe id="codeFullscreenFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -348,7 +365,7 @@ document.querySelectorAll('.mode-tabs button').forEach(btn=>{
 const PROVIDER_MAP={
   hymn:{endpoint:'https://hymnrouter.my.id/v1/chat/completions',model:'auto'},
   groq:{endpoint:'https://api.groq.com/openai/v1/chat/completions',model:'llama-3.3-70b-versatile'},
-  openrouter:{endpoint:'https://openrouter.ai/api/v1/chat/completions',model:'deepseek/deepseek-chat:free'},
+  openrouter:{endpoint:'https://openrouter.ai/api/v1/chat/completions',model:'openrouter/free'},
   nvidia:{endpoint:'https://integrate.api.nvidia.com/v1/chat/completions',model:'qwen/qwen3-coder-480b-a35b-instruct'},
   gemini:{endpoint:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',model:'gemini-1.5-flash'},
   custom:{endpoint:'',model:''}
@@ -391,7 +408,6 @@ document.getElementById('btnBuildPrompt').addEventListener('click',()=>{buildPro
 document.getElementById('btnCopyPrompt').addEventListener('click',()=>{const el=document.getElementById('promptOutput');el.select();document.execCommand('copy');showToast('Prompt dicopy');});
 
 async function callAI(prompt){
-  const provider=document.getElementById('apiProvider').value;
   const endpoint=document.getElementById('apiEndpoint').value.trim();
   const key=document.getElementById('apiKey').value.trim();
   const model=document.getElementById('apiModel').value.trim();
@@ -481,6 +497,48 @@ function renderCodeList(){const el=document.getElementById('codeList');el.innerH
 document.getElementById('btnRunCode').addEventListener('click',()=>{const code=document.getElementById('codeInput').value;document.getElementById('codePreview').srcdoc=code;showToast('Preview code dijalankan');});
 document.getElementById('btnSaveCode').addEventListener('click',()=>{const code=document.getElementById('codeInput').value.trim();if(!code){showToast('Kode kosong');return;}codeQueue.push({name:'Kode '+(codeQueue.length+1),code});renderCodeList();showToast('Kode disimpan');});
 
+const codePreview=document.getElementById('codePreview');
+const codeFullscreen=document.getElementById('codeFullscreen');
+const codeFullscreenFrame=document.getElementById('codeFullscreenFrame');
+document.getElementById('btnFullscreenCode').addEventListener('click',()=>{codeFullscreenFrame.srcdoc=codePreview.srcdoc||document.getElementById('codeInput').value;codeFullscreen.classList.add('show');});
+document.getElementById('btnCloseFullscreen').addEventListener('click',()=>{codeFullscreen.classList.remove('show');});
+
+document.getElementById('btnRenderIframe').addEventListener('click',async()=>{
+  const html=document.getElementById('codeInput').value.trim();
+  if(!html){showToast('Kode kosong');return;}
+  const frame=document.getElementById('codePreview');
+  frame.srcdoc=html;
+  await new Promise(r=>setTimeout(r,1200));
+  try{
+    const win=frame.contentWindow,doc=frame.contentDocument;
+    if(!win||!doc)throw new Error('Iframe belum siap');
+    const innerCanvas=doc.querySelector('canvas');
+    if(!innerCanvas)throw new Error('Canvas tidak ditemukan di dalam kode AI');
+    const fps=30,duration=10;
+    const stream=innerCanvas.captureStream(fps);
+    let mime='video/webm;codecs=vp9';
+    if(!MediaRecorder.isTypeSupported(mime))mime='video/webm;codecs=vp8';
+    if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12000000});
+    const chunks=[];
+    rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
+    rec.onstop=()=>{
+      const blob=new Blob(chunks,{type:mime});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download='elkirom_ai_render.webm';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+      showToast('Render iframe selesai');
+    };
+    rec.start();
+    setTimeout(()=>rec.stop(),duration*1000);
+    showToast('Merekam iframe selama '+duration+' detik...');
+  }catch(e){
+    showToast('Gagal render iframe: '+e.message);
+    log('Gagal render iframe: '+e.message);
+  }
+});
+
 const audioFile=document.getElementById('audioFile');const audioEnable=document.getElementById('audioEnable');
 audioFile.addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;document.getElementById('audioStatus').textContent='Memuat audio...';if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();const arrayBuffer=await file.arrayBuffer();const audioBuffer=await audioCtx.decodeAudioData(arrayBuffer);if(!analyser){analyser=audioCtx.createAnalyser();analyser.fftSize=256;audioData=new Uint8Array(analyser.frequencyBinCount);}const src=audioCtx.createBufferSource();src.buffer=audioBuffer;src.loop=true;src.connect(analyser);analyser.connect(audioCtx.destination);src.start();document.getElementById('audioStatus').textContent='Audio aktif: '+file.name;});
 audioEnable.addEventListener('change',()=>{if(audioEnable.checked&&audioCtx&&audioCtx.state==='suspended')audioCtx.resume();});
@@ -552,7 +610,7 @@ document.getElementById('btnSavePreset').addEventListener('click',()=>{const cfg
 document.getElementById('importPreset').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{const cfg=JSON.parse(ev.target.result);if(cfg.template)document.getElementById('template').value=cfg.template;if(cfg.color1)document.getElementById('color1').value=cfg.color1;if(cfg.color2)document.getElementById('color2').value=cfg.color2;if(cfg.bgcolor&&cfg.bgcolor!=='transparent')document.getElementById('bgcolor').value=cfg.bgcolor;if(cfg.duration)document.getElementById('duration').value=cfg.duration;if(cfg.fps)document.getElementById('fps').value=cfg.fps;if(cfg.width&&cfg.height)document.getElementById('resolution').value=`${cfg.width}x${cfg.height}`;if(cfg.speed)speedSlider.value=cfg.speed;if(cfg.density)densitySlider.value=Math.round(cfg.density*100);if(cfg.scale)scaleSlider.value=Math.round(cfg.scale*100);if(cfg.bitrate)bitrateSlider.value=cfg.bitrate;transparentBg.checked=cfg.bgcolor==='transparent';updateSliders();saveSettings();startPreview();showToast('Preset dimuat');}catch(err){showToast('Gagal baca JSON');}};reader.readAsText(file);});
 
 updateSliders();loadSettings();loadApi();updateDash();
-window.addEventListener('load',()=>{startPreview();renderBatchList();renderHistory();log('El-Kirom Motion Studio v1.7 siap.');});
+window.addEventListener('load',()=>{startPreview();renderBatchList();renderHistory();log('El-Kirom Motion Studio v1.8 siap.');});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(err=>console.log('SW gagal:',err));});}
 </script>
 </body>
