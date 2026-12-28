@@ -39,6 +39,7 @@
       flex-direction: column;
       overflow: hidden;
       font-size: 13px;
+      padding-bottom: 56px; /* Jarak aman untuk layar bagian bawah yang rusak */
     }
     button, select, input {
       font-family: inherit;
@@ -72,6 +73,35 @@
     .brand { font-weight: 700; font-size: 14px; margin-right: 6px; display: flex; align-items: center; gap: 6px; }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--success); display: inline-block; }
     .btn-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Panel Kontrol Output (Dipindah ke Atas) */
+    .outputbar-top {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .controls-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field label { font-size: 10.5px; color: var(--muted); }
+    .field input[type="text"], .field input[type="number"] { width: 130px; }
+    .field input.wide { width: 210px; }
+    .field input.short { width: 68px; }
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status { font-size: 11.5px; color: var(--muted); }
 
     /* Workspace */
     .workspace {
@@ -153,35 +183,6 @@
       background: transparent;
     }
 
-    /* Bottom Bar */
-    .bottombar {
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .controls-row {
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .field { display: flex; flex-direction: column; gap: 3px; }
-    .field label { font-size: 10.5px; color: var(--muted); }
-    .field input[type="text"], .field input[type="number"] { width: 130px; }
-    .field input.wide { width: 210px; }
-    .field input.short { width: 68px; }
-    .actions-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .status { font-size: 11.5px; color: var(--muted); }
-
     /* Modal */
     .modal-backdrop {
       position: fixed;
@@ -200,7 +201,7 @@
       border-radius: 10px;
       width: 100%;
       max-width: 680px;
-      max-height: 84vh;
+      max-height: 80vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -246,7 +247,7 @@
 </head>
 <body>
 
-  <!-- BAR ATAS -->
+  <!-- BAR ATAS: MENU UTAMA -->
   <header class="topbar">
     <div class="btn-group">
       <div class="brand"><span class="dot"></span> El-Kirom Motion v0.2</div>
@@ -266,40 +267,8 @@
     </div>
   </header>
 
-  <!-- AREA TENGAH (EDITOR + PREVIEW) -->
-  <main class="workspace">
-    <section class="pane">
-      <div class="pane-header">
-        <span class="pane-title">Editor Kode / Referensi</span>
-        <div class="btn-group">
-          <button id="btnLoadSample">Muat Contoh</button>
-          <button class="primary" id="btnRun">Jalankan</button>
-        </div>
-      </div>
-      <div class="quick-bar">
-        <label>Warna utama <input type="color" id="accentColor" value="#2563eb" /></label>
-        <label>Kecepatan <input type="number" id="animSpeed" class="short" value="1" min="0.2" max="4" step="0.1" />x</label>
-        <label>Teks <input type="text" id="quickText" value="STUDIO" style="width:110px;" /></label>
-        <button id="btnApplyQuick">Terapkan Cepat</button>
-      </div>
-      <textarea id="codeEditor" spellcheck="false" placeholder="Tempel kode HTML, SVG, atau referensi animasi di sini..."></textarea>
-    </section>
-
-    <section class="pane">
-      <div class="pane-header">
-        <span class="pane-title">Pratinjau Langsung</span>
-        <span class="status" id="previewInfo">1080p • 30 FPS • Single</span>
-      </div>
-      <div class="preview-wrap">
-        <div class="stage-box" id="stageBox" style="width: 540px; height: 320px;">
-          <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- BAR BAWAH (OUTPUT, RENDER & ANTREAN) -->
-  <footer class="bottombar">
+  <!-- PANEL OUTPUT, RENDER & ANTREAN (DIPINDAH KE ATAS) -->
+  <section class="outputbar-top">
     <div class="controls-row">
       <div class="field">
         <label>Nama berkas</label>
@@ -375,7 +344,39 @@
         <button class="primary" id="btnDownload">Unduh HTML</button>
       </div>
     </div>
-  </footer>
+  </section>
+
+  <!-- AREA TENGAH (EDITOR + PREVIEW) -->
+  <main class="workspace">
+    <section class="pane">
+      <div class="pane-header">
+        <span class="pane-title">Editor Kode / Referensi</span>
+        <div class="btn-group">
+          <button id="btnLoadSample">Muat Contoh</button>
+          <button class="primary" id="btnRun">Jalankan</button>
+        </div>
+      </div>
+      <div class="quick-bar">
+        <label>Warna utama <input type="color" id="accentColor" value="#2563eb" /></label>
+        <label>Kecepatan <input type="number" id="animSpeed" class="short" value="1" min="0.2" max="4" step="0.1" />x</label>
+        <label>Teks <input type="text" id="quickText" value="STUDIO" style="width:110px;" /></label>
+        <button id="btnApplyQuick">Terapkan Cepat</button>
+      </div>
+      <textarea id="codeEditor" spellcheck="false" placeholder="Tempel kode HTML, SVG, atau referensi animasi di sini..."></textarea>
+    </section>
+
+    <section class="pane">
+      <div class="pane-header">
+        <span class="pane-title">Pratinjau Langsung</span>
+        <span class="status" id="previewInfo">1080p • 30 FPS • Single</span>
+      </div>
+      <div class="preview-wrap">
+        <div class="stage-box" id="stageBox" style="width: 540px; height: 320px;">
+          <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <!-- MODAL UMUM -->
   <div class="modal-backdrop" id="modalBackdrop">
@@ -827,10 +828,10 @@
     $("btnGuide").onclick = () => {
       openModal("Panduan Singkat", `
         <ol style="padding-left:18px; display:flex; flex-direction:column; gap:6px;">
+          <li>Semua tombol kontrol (<strong>Rekam WebM</strong>, <strong>Antrean</strong>, <strong>Unduh HTML</strong>, dan <strong>Latar belakang</strong>) kini berada di bagian atas layar.</li>
           <li>Pilih contoh (<strong>SVG Dokumen</strong>, <strong>SVG Ring</strong>, <strong>3D Cube</strong>, <strong>Banner</strong>) atau klik <strong>Impor HTML/SVG</strong>.</li>
           <li>Ubah <strong>Latar belakang</strong> (termasuk <strong>Green Screen</strong>) dan gunakan <strong>Warna utama / Kecepatan / Teks</strong>.</li>
           <li>Klik <strong>+ Tambah Antrean</strong> untuk menyimpan variasi, lalu ekspor <strong>JSON</strong> atau <strong>Metadata CSV</strong>.</li>
-          <li>Klik <strong>Rekam WebM</strong> untuk merekam *preview* gerak singkat, atau <strong>Unduh HTML</strong> untuk arsip proyek.</li>
         </ol>
       `);
     };
