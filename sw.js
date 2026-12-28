@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elkirom-motion-v1.8';
+const CACHE_NAME = 'elkirom-motion-v1.9';
 const ASSETS = [
   './',
   './index.html',
@@ -13,9 +13,7 @@ self.addEventListener('install', event => {
       for (const asset of ASSETS) {
         try {
           await cache.add(asset);
-        } catch {
-          // Abaikan aset opsional yang belum ada agar SW tetap terpasang
-        }
+        } catch {}
       }
     })
   );
