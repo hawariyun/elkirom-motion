@@ -1,122 +1,681 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0b0f19" />
+<link rel="manifest" href="manifest.json" />
+<title>El-Kirom Studio Motion — Motion Engine &amp; Metadata (Gemini)</title>
 <style>
-  body {
-    margin: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    background: transparent;
-    overflow: hidden;
+  :root{
+    --bg:#0b0f19;--panel:#111827;--panel-2:#0f172a;--border:rgba(255,255,255,.11);
+    --text:#f8fafc;--muted:#94a3b8;--cyan:#22d3ee;--lime:#a3e635;--amber:#fbbf24;--red:#f87171;
   }
-  svg {
-    width: 500px;
-    height: 500px;
-  }
-  .outline {
-    stroke: #111827;
-    stroke-width: 4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  /* Animasi Dokumen Naik Turun */
-  .doc-group {
-    animation: floatDoc 3s ease-in-out infinite;
-    transform-origin: center;
-  }
-  @keyframes floatDoc {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-16px); }
-  }
-  /* Animasi Ikon Melayang */
-  .icon-1 { animation: popFloat 2.8s ease-in-out infinite; }
-  .icon-2 { animation: popFloat 3.2s ease-in-out infinite 0.5s; }
-  .icon-3 { animation: popFloat 3s ease-in-out infinite 1s; }
-  @keyframes popFloat {
-    0%, 100% { transform: translateY(0px) scale(1); }
-    50% { transform: translateY(-10px) scale(1.05); }
-  }
-  /* Animasi Garis Putus-Putus Mengalir */
-  .dash-line {
-    stroke: #2563EB;
-    stroke-width: 3;
-    stroke-dasharray: 8 8;
-    animation: dashMove 1.5s linear infinite;
-  }
-  @keyframes dashMove {
-    to { stroke-dashoffset: -32; }
-  }
-  /* Animasi Garis Grafik Tergambar */
-  .chart-line {
-    stroke: #10B981;
-    stroke-width: 5;
-    fill: none;
-    stroke-dasharray: 200;
-    stroke-dashoffset: 200;
-    animation: drawLine 3s ease-in-out infinite alternate;
-  }
-  @keyframes drawLine {
-    to { stroke-dashoffset: 0; }
-  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  .navbar{position:sticky;top:0;z-index:20;background:rgba(11,15,25,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:.7rem 1rem}
+  .nav-inner{max-width:1220px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:.6rem;font-weight:700}
+  .brand-logo{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--cyan);color:#061018}
+  .accent{color:var(--cyan)}
+  .tag{font-size:.7rem;padding:.15rem .5rem;border-radius:999px;background:rgba(163,230,53,.16);color:#bef264}
+  .nav-tabs{display:flex;gap:.35rem;flex-wrap:wrap}
+  .tab-btn{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:.42rem .72rem;font-weight:600;cursor:pointer;font-size:.85rem}
+  .tab-btn.active{background:rgba(34,211,238,.15);color:var(--cyan);border-color:var(--cyan)}
+  .badge{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;color:#cbd5e1}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--lime)}
+  main{max-width:1220px;margin:0 auto;padding:1.25rem 1rem 3.5rem}
+  .tab-panel{display:none}.tab-panel.active{display:block}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1.15rem;margin-bottom:1rem}
+  .warn-box{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);color:#fde68a;border-radius:10px;padding:.75rem .9rem;font-size:.85rem;margin-bottom:.85rem}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem}
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem}
+  .input-row{display:flex;gap:.5rem;flex-wrap:wrap}
+  .input-row input,.input-row select{flex:1 1 180px}
+  label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.3rem}
+  input,select,textarea{width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.56rem .72rem;font:inherit}
+  textarea{min-height:78px;resize:vertical}
+  code.sandbox-code{display:block;width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;line-height:1.45}
+  .actions{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.9rem}
+  .btn{border:1px solid var(--border);background:#1e293b;color:var(--text);border-radius:8px;padding:.52rem .85rem;font-weight:600;cursor:pointer;font-size:.85rem}
+  .btn-primary{background:var(--cyan);color:#061018;border-color:transparent}
+  .btn-lime{background:var(--lime);color:#0d1604;border-color:transparent}
+  .btn-danger{background:rgba(248,113,113,.16);color:var(--red);border-color:rgba(248,113,113,.4)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .canvas-wrap{background:#050811;border:1px solid var(--border);border-radius:12px;padding:.75rem;display:grid;place-items:center;overflow:hidden}
+  canvas{max-width:100%;height:auto;border-radius:8px;background:#090d16}
+  .meta-hint{font-size:.78rem;color:var(--muted);margin-top:.25rem}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{border-bottom:1px solid var(--border);padding:.55rem;text-align:left;vertical-align:top}
+  th{color:var(--muted);cursor:pointer;user-select:none}
+  .table-tools{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.75rem}
+  .table-tools>*{flex:1 1 180px}
+  .toast{position:fixed;right:1rem;bottom:1rem;z-index:50;background:#0f172a;border:1px solid var(--cyan);color:var(--text);padding:.72rem 1rem;border-radius:10px;max-width:380px;opacity:0;transform:translateY(10px);transition:.2s ease;pointer-events:none}
+  .toast.error{border-color:var(--red);color:#fecaca}
+  .toast.show{opacity:1;transform:translateY(0)}
+  @media(max-width:640px){.actions .btn,.input-row .btn{width:100%}}
 </style>
 </head>
 <body>
+<header class="navbar">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-logo">EK</div>
+      <div>El-Kirom <span class="accent">Studio Motion</span> <span class="tag">v1.3 • studio-motion.html</span></div>
+    </div>
+    <nav class="nav-tabs" aria-label="Navigasi Utama">
+      <button class="tab-btn active" data-tab="motion" onclick="switchTab('motion')">Motion Engine</button>
+      <button class="tab-btn" data-tab="metadata" onclick="switchTab('metadata')">Metadata</button>
+      <button class="tab-btn" data-tab="presets" onclick="switchTab('presets')">Preset</button>
+      <button class="tab-btn" data-tab="api" onclick="switchTab('api')">API Gemini</button>
+      <button class="tab-btn" data-tab="help" onclick="switchTab('help')">Bantuan</button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Pengaturan</button>
+    </nav>
+    <div class="badge"><span class="dot"></span><span id="storageStatus">Storage: localStorage</span></div>
+  </div>
+</header>
 
-<svg viewBox="0 0 400 400" xmlns="http://w3.org">
-  <!-- Garis Penghubung Putus-Putus -->
-  <line x1="120" y1="140" x2="75" y2="105" class="dash-line" />
-  <line x1="120" y1="250" x2="75" y2="275" class="dash-line" />
-  <line x1="280" y1="160" x2="330" y2="135" class="dash-line" />
+<main>
+  <!-- TAB 1: MOTION ENGINE -->
+  <section id="tab-motion" class="tab-panel active">
+    <div class="card">
+      <h2 style="margin-top:0;">Motion Engine 60fps (Seamless Loop + Sandbox)</h2>
+      <div class="grid-3">
+        <div><label for="motionTitle">Teks / Judul Animasi</label><input id="motionTitle" value="Solar System Orbit 4K" /></div>
+        <div>
+          <label for="motionPreset">Preset Animasi</label>
+          <select id="motionPreset">
+            <option value="orbit">Orbit Planet</option>
+            <option value="wave">Gelombang Edukasi</option>
+            <option value="pulse">Node Jaringan</option>
+            <option value="custom">Custom Sandbox JS</option>
+          </select>
+        </div>
+        <div>
+          <label for="motionAspect">Rasio &amp; Resolusi</label>
+          <select id="motionAspect" onchange="resizeCanvas()">
+            <option value="16:9|1280x720">16:9 HD (1280×720)</option>
+            <option value="16:9|3840x2160">16:9 4K (3840×2160)</option>
+            <option value="9:16|1080x1920">9:16 Vertical (1080×1920)</option>
+            <option value="1:1|1080x1080">1:1 Square (1080×1080)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-top:.75rem;">
+        <div>
+          <label for="motionBg">Mode Latar</label>
+          <select id="motionBg">
+            <option value="dark">Dark Studio</option>
+            <option value="greenscreen">Green Screen (#00FF00)</option>
+          </select>
+        </div>
+        <div><label for="loopSeconds">Durasi Seamless Loop (detik)</label><input id="loopSeconds" type="number" min="1" max="30" value="4" /></div>
+        <div><label for="accentColor">Warna Aksen</label><input id="accentColor" type="color" value="#a3e635" /></div>
+      </div>
+      <div class="grid-3" style="margin-top:.75rem;">
+        <div>
+          <label for="motionScale">Skala Elemen (<span id="scaleVal">1.0</span>x)</label>
+          <input id="motionScale" type="range" min="0.5" max="1.8" step="0.1" value="1.0" oninput="document.getElementById('scaleVal').textContent=this.value" />
+        </div>
+        <div>
+          <label for="motionSpeed">Kecepatan Loop (<span id="speedVal">1.0</span>x)</label>
+          <input id="motionSpeed" type="range" min="0.2" max="3" step="0.1" value="1.0" oninput="document.getElementById('speedVal').textContent=this.value" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <label style="display:flex;align-items:center;gap:.45rem;margin:0;cursor:pointer;">
+            <input id="showGuides" type="checkbox" style="width:auto;" checked /> Tampilkan Safe-Zone / Grid
+          </label>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="togglePlay()" id="playBtn">Pause</button>
+        <button class="btn" onclick="toggleFullscreen()">Fullscreen</button>
+        <button class="btn" onclick="snapshotPNG()">Snapshot PNG</button>
+        <button class="btn btn-lime" onclick="recordWebM()" id="recBtn">Rekam WebM</button>
+        <button class="btn" onclick="sendMotionToMetadata()">Kirim ke Metadata</button>
+      </div>
+    </div>
 
-  <!-- Folder Belakang (Oranye) -->
-  <path d="M115 150 L150 150 L165 170 L285 170 L285 290 L115 290 Z" fill="#F59E0B" class="outline"/>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="motionCanvas" width="1280" height="720"></canvas>
+    </div>
 
-  <!-- Lembaran Dokumen Tengah -->
-  <g class="doc-group">
-    <rect x="135" y="95" width="130" height="170" rx="8" fill="#FFFFFF" class="outline"/>
-    <circle cx="155" cy="115" r="7" fill="#10B981" class="outline"/>
-    <!-- Grafik Hijau -->
-    <path d="M155 185 Q 185 170, 205 175 T 245 145" class="chart-line" stroke-linecap="round"/>
-    <circle cx="245" cy="145" r="5" fill="#FFFFFF" stroke="#10B981" stroke-width="3"/>
-  </g>
+    <div class="card" style="margin-top:1rem;">
+      <h3 style="margin-top:0;">Code Sandbox &amp; Gemini Motion Generator</h3>
+      <div class="input-row" style="margin-bottom:.6rem;">
+        <input id="motionPrompt" placeholder="Brief animasi, mis. cincin atom berputar dengan partikel cahaya" />
+        <button class="btn btn-primary" id="genCodeBtn" onclick="generateMotionCodeWithGemini()">Generate JS (Gemini)</button>
+        <button class="btn btn-lime" onclick="applySandboxCode()">Terapkan ke Canvas</button>
+      </div>
+      <textarea id="sandboxCode" class="sandbox-code">// phase: 0..2*PI (seamless loop)
+ctx.strokeStyle = accent;
+ctx.lineWidth = 4;
+for (let i = 0; i < 3; i++) {
+  const r = Math.min(w, h) * (0.14 + i * 0.08) * scale;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, phase + i, phase + i + Math.PI * 1.25);
+  ctx.stroke();
+}</textarea>
+      <div class="meta-hint">Variabel tersedia: <code>ctx, w, h, cx, cy, phase, scale, accent</code>.</div>
+    </div>
+  </section>
 
-  <!-- Folder Depan (Biru) -->
-  <rect x="105" y="215" width="190" height="85" rx="10" fill="#2563EB" class="outline"/>
-  <rect x="120" y="232" width="100" height="30" rx="6" fill="#FFFFFF" class="outline"/>
-  <circle cx="137" cy="247" r="7" fill="#F59E0B" class="outline"/>
-  <!-- Tombol Panah Hijau -->
-  <circle cx="262" cy="252" r="16" fill="#10B981" class="outline"/>
-  <path d="M262 259 L262 245 M256 250 L262 244 L268 250" fill="none" class="outline"/>
+  <!-- TAB 2: METADATA -->
+  <section id="tab-metadata" class="tab-panel">
+    <div class="card">
+      <h2 style="margin-top:0;">Metadata Microstock (Gemini + Fallback Lokal)</h2>
+      <div class="warn-box"><strong>Peringatan API Key:</strong> API key disimpan di <code>localStorage</code> browser dan dipanggil langsung dari sisi klien. Gunakan hanya untuk penggunaan pribadi/lokal.</div>
+      <form id="metaForm" onsubmit="saveMetadataRow(event)">
+        <input type="hidden" id="editId" />
+        <div class="grid-2">
+          <div>
+            <label for="filename">Nama File</label>
+            <div class="input-row">
+              <input id="filename" required placeholder="solar-orbit-16x9-4k.webm" oninput="updateFilenameHints()" />
+              <button type="button" class="btn" onclick="generateMetadata('heuristic')">Rule Lokal</button>
+              <button type="button" class="btn btn-primary" id="gemBtn" onclick="generateMetadata('gemini')">Gemini AI</button>
+            </div>
+            <div class="meta-hint" id="fileHint">Deteksi: auto</div>
+          </div>
+          <div>
+            <label for="platform">Platform Microstock</label>
+            <select id="platform" onchange="validateLimits()">
+              <option value="Adobe Stock">Adobe Stock (Kat 1–21)</option>
+              <option value="Shutterstock">Shutterstock</option>
+              <option value="Freepik">Freepik</option>
+              <option value="Pond5">Pond5</option>
+              <option value="Vecteezy">Vecteezy</option>
+              <option value="123RF">123RF</option>
+              <option value="Dreamstime">Dreamstime</option>
+              <option value="Canva">Canva</option>
+              <option value="Magnific">Magnific</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:.75rem;">
+          <div>
+            <label for="briefPreset">Preset Brief</label>
+            <select id="briefPreset" onchange="applyBriefPreset()">
+              <option value="">-- Pilih Preset Brief --</option>
+              <option value="Animasi edukasi orbit tata surya seamless loop untuk sains dan presentasi">Tata Surya / Sains</option>
+              <option value="Visualisasi sel dan DNA modern untuk materi biologi serta kesehatan">Biologi / Medis</option>
+              <option value="Jaringan node data dan koneksi digital berulang untuk teknologi">Jaringan Data / Tech</option>
+              <option value="Latar belakang explainer minimalis untuk infografis edukasi">Explainer / Edukasi</option>
+            </select>
+          </div>
+          <div><label for="brief">Brief / Catatan Tambahan</label><input id="brief" placeholder="Tulis brief singkat atau pilih preset di samping" /></div>
+        </div>
+        <div class="grid-2" style="margin-top:.75rem;">
+          <div>
+            <label for="title">Judul <span id="titleCount"></span></label>
+            <input id="title" required oninput="validateLimits()" />
+          </div>
+          <div>
+            <label for="adobeCategorySelect">Kategori Adobe Stock (1–21)</label>
+            <div class="input-row">
+              <select id="adobeCategorySelect" onchange="syncAdobeCategory()">
+                <option value="1">1 - Animals</option>
+                <option value="2">2 - Buildings &amp; Architecture</option>
+                <option value="3">3 - Business</option>
+                <option value="4">4 - Drinks</option>
+                <option value="5">5 - The Environment</option>
+                <option value="6">6 - States of Mind</option>
+                <option value="7">7 - Food</option>
+                <option value="8" selected>8 - Graphic Resources</option>
+                <option value="9">9 - Hobbies &amp; Leisure</option>
+                <option value="10">10 - Industry</option>
+                <option value="11">11 - Landscape</option>
+                <option value="12">12 - Lifestyle</option>
+                <option value="13">13 - People</option>
+                <option value="14">14 - Plants &amp; Animals</option>
+                <option value="15">15 - Culture &amp; Religion</option>
+                <option value="16">16 - Science</option>
+                <option value="17">17 - Social Issues</option>
+                <option value="18">18 - Sports</option>
+                <option value="19">19 - Technology</option>
+                <option value="20">20 - Transport</option>
+                <option value="21">21 - Travel</option>
+              </select>
+              <input id="category" value="8" />
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:.75rem;">
+          <label for="description">Deskripsi (Shutterstock / umum)</label>
+          <textarea id="description" placeholder="1–2 kalimat deskripsi aset"></textarea>
+        </div>
+        <div style="margin-top:.75rem;">
+          <label for="keywords">Keywords (pisah koma) <span id="kwCount"></span></label>
+          <textarea id="keywords" oninput="validateLimits()"></textarea>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="saveMetaBtn">Simpan Baris</button>
+          <button type="button" class="btn" onclick="resetMetaForm()">Reset</button>
+          <button type="button" class="btn btn-lime" onclick="exportCSV()">Export CSV Platform</button>
+          <button type="button" class="btn" onclick="exportJSON()">Export JSON</button>
+          <button type="button" class="btn" onclick="document.getElementById('csvIn').click()">Import CSV</button>
+          <input type="file" id="csvIn" accept=".csv,text/csv" style="display:none" onchange="importCSV(this.files[0])" />
+          <button type="button" class="btn" onclick="document.getElementById('jsonIn').click()">Import JSON</button>
+          <input type="file" id="jsonIn" accept=".json,application/json" style="display:none" onchange="importJSON(this.files[0])" />
+        </div>
+      </form>
+    </div>
 
-  <!-- Ikon Melayang Kiri Atas (Video/Play) -->
-  <g class="icon-1">
-    <rect x="35" y="70" width="56" height="52" rx="10" fill="#FFFFFF" class="outline"/>
-    <rect x="45" y="80" width="36" height="22" rx="3" fill="#E5E7EB" stroke="#111827" stroke-width="2.5"/>
-    <polygon points="60,86 60,96 69,91" fill="#111827"/>
-    <circle cx="51" cy="111" r="3" fill="#2563EB"/>
-    <circle cx="63" cy="111" r="3" fill="#F59E0B"/>
-    <circle cx="75" cy="111" r="3" fill="#10B981"/>
-  </g>
+    <div class="card">
+      <div class="table-tools">
+        <input id="searchTable" placeholder="Cari judul, file, atau keyword..." oninput="renderTable()" />
+        <select id="filterPlatform" onchange="renderTable()">
+          <option value="">Semua Platform</option>
+          <option>Adobe Stock</option><option>Shutterstock</option><option>Freepik</option>
+          <option>Pond5</option><option>Vecteezy</option><option>123RF</option>
+          <option>Dreamstime</option><option>Canva</option><option>Magnific</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortBy('filename')">File</th>
+              <th onclick="sortBy('platform')">Platform</th>
+              <th onclick="sortBy('title')">Judul</th>
+              <th>Kategori</th>
+              <th>Keywords</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="metaBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
-  <!-- Ikon Melayang Kiri Bawah (Bar Chart) -->
-  <g class="icon-2">
-    <rect x="35" y="250" width="56" height="52" rx="10" fill="#FFFFFF" class="outline"/>
-    <rect x="46" y="278" width="8" height="14" fill="#10B981" stroke="#111827" stroke-width="2"/>
-    <rect x="59" y="270" width="8" height="22" fill="#F59E0B" stroke="#111827" stroke-width="2"/>
-    <rect x="72" y="262" width="8" height="30" fill="#2563EB" stroke="#111827" stroke-width="2"/>
-  </g>
+  <!-- TAB 3: PRESET -->
+  <section id="tab-presets" class="tab-panel">
+    <div class="card">
+      <h2 style="margin-top:0;">Preset Cepat</h2>
+      <div class="actions">
+        <button class="btn" onclick="applyPreset('orbit','16:9|1280x720','dark','Solar Orbit 16:9')">Orbit 16:9</button>
+        <button class="btn" onclick="applyPreset('wave','9:16|1080x1920','greenscreen','Wave Reels Green Screen')">Wave 9:16 Green</button>
+        <button class="btn" onclick="applyPreset('pulse','1:1|1080x1080','dark','Network Pulse 1:1')">Pulse 1:1</button>
+      </div>
+    </div>
+  </section>
 
-  <!-- Ikon Melayang Kanan Atas (Node Vektor) -->
-  <g class="icon-3">
-    <rect x="315" y="100" width="56" height="56" rx="10" fill="#FFFFFF" class="outline"/>
-    <rect x="328" y="113" width="30" height="30" fill="none" stroke="#111827" stroke-width="2" stroke-dasharray="4 3"/>
-    <circle cx="337" cy="123" r="7" fill="#F59E0B" stroke="#111827" stroke-width="2"/>
-    <rect x="339" y="125" width="14" height="14" rx="2" fill="#2563EB" stroke="#111827" stroke-width="2"/>
-  </g>
-</svg>
+  <!-- TAB 4: API GEMINI -->
+  <section id="tab-api" class="tab-panel">
+    <div class="card">
+      <h2 style="margin-top:0;">Konfigurasi Gemini API</h2>
+      <div class="warn-box"><strong>Keamanan:</strong> Jangan menaruh API key ini di repositori publik atau situs yang diakses orang lain.</div>
+      <div class="grid-2">
+        <div><label for="geminiKey">Gemini API Key</label><input id="geminiKey" type="password" placeholder="AIza..." /></div>
+        <div><label for="geminiModel">Model Gemini</label><input id="geminiModel" value="gemini-2.5-flash" /></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="saveGeminiConfig()">Simpan API Key</button>
+        <button class="btn btn-danger" onclick="clearGeminiConfig()">Hapus Key</button>
+      </div>
+    </div>
+  </section>
 
+  <!-- TAB 5: BANTUAN -->
+  <section id="tab-help" class="tab-panel">
+    <div class="card">
+      <h2 style="margin-top:0;">Bantuan &amp; Batasan Teknis</h2>
+      <ul>
+        <li><strong>PWA:</strong> Jalankan lewat <code>http://localhost</code> atau HTTPS agar <code>sw.js</code> (network-first) aktif.</li>
+        <li><strong>Belum didukung di browser ringan:</strong> Export MP4/MOV ProRes native, batch render 4K otomatis, AI Vision untuk analisis frame video, dan vectorizer raster-ke-SVG.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TAB 6: PENGATURAN -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="card">
+      <h2 style="margin-top:0;">Pengaturan Penyimpanan</h2>
+      <div class="actions">
+        <button class="btn btn-danger" onclick="clearAllRows()">Hapus Semua Baris Metadata</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const APP_VERSION='1.3.0';
+  const ROWS_KEY='elkirom_motion_rows_v1';
+  const GEMINI_KEY='elkirom_gemini_cfg_v1';
+  const memoryFallback={rows:[],gemini:{key:'',model:'gemini-2.5-flash'}};
+
+  let rows=loadRows();
+  let sortField='filename';
+  let sortAsc=true;
+  let playing=true;
+  let animId=null;
+  let compiledSandbox=null;
+
+  const canvas=document.getElementById('motionCanvas');
+  const ctx=canvas.getContext('2d');
+
+  function safeGet(key){try{return localStorage.getItem(key);}catch{document.getElementById('storageStatus').textContent='Storage: Memory (Private)';return null;}}
+  function safeSet(key,val){try{localStorage.setItem(key,val);return true;}catch{document.getElementById('storageStatus').textContent='Storage: Memory Only';return false;}}
+  function loadRows(){try{return JSON.parse(safeGet(ROWS_KEY)||'null')||memoryFallback.rows;}catch{return memoryFallback.rows;}}
+  function saveRows(){memoryFallback.rows=rows;if(!safeSet(ROWS_KEY,JSON.stringify(rows))){toast('Penyimpanan lokal diblokir/penuh; data disimpan di memori.',true);}renderTable();}
+  function loadGeminiConfig(){try{return{...memoryFallback.gemini,...JSON.parse(safeGet(GEMINI_KEY)||'{}')};}catch{return memoryFallback.gemini;}}
+  function saveGeminiConfig(){const cfg={key:document.getElementById('geminiKey').value.trim(),model:(document.getElementById('geminiModel').value||'gemini-2.5-flash').trim()};memoryFallback.gemini=cfg;safeSet(GEMINI_KEY,JSON.stringify(cfg));toast('Konfigurasi Gemini tersimpan.');}
+  function clearGeminiConfig(){document.getElementById('geminiKey').value='';saveGeminiConfig();toast('API Key dihapus.');}
+
+  function switchTab(name){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===`tab-${name}`));}
+
+  function resizeCanvas(){const[,size]=document.getElementById('motionAspect').value.split('|');const[w,h]=size.split('x').map(Number);canvas.width=w;canvas.height=h;}
+
+  function applySandboxCode(){
+    const code=document.getElementById('sandboxCode').value;
+    try{compiledSandbox=new Function('ctx','w','h','cx','cy','phase','scale','accent',code);document.getElementById('motionPreset').value='custom';toast('Kode sandbox diterapkan ke canvas.');}
+    catch(err){toast(`Error kode sandbox: ${err.message}`,true);}
+  }
+
+  function drawFrame(t){
+    const w=canvas.width,h=canvas.height;
+    const mode=document.getElementById('motionBg').value;
+    const preset=document.getElementById('motionPreset').value;
+    const title=document.getElementById('motionTitle').value||'El-Kirom Studio Motion';
+    const loopMs=Math.max(1000,(Number(document.getElementById('loopSeconds').value)||4)*1000);
+    const speed=Number(document.getElementById('motionSpeed').value)||1;
+    const scale=Number(document.getElementById('motionScale').value)||1;
+    const accent=document.getElementById('accentColor').value||'#a3e635';
+    const phase=(((t*speed)%loopMs)/loopMs)*Math.PI*2;
+
+    ctx.fillStyle=mode==='greenscreen'?'#00ff00':'#090d16';
+    ctx.fillRect(0,0,w,h);
+
+    const cx=w/2,cy=h/2,rBase=Math.min(w,h)*.24*scale;
+
+    if(document.getElementById('showGuides').checked&&mode!=='greenscreen'){
+      ctx.strokeStyle='rgba(148,163,184,.16)';ctx.lineWidth=1;
+      ctx.strokeRect(w*.05,h*.05,w*.9,h*.9);
+    }
+
+    if(preset==='orbit'){
+      ctx.strokeStyle='rgba(34,211,238,.45)';ctx.lineWidth=Math.max(2,w/400);
+      ctx.beginPath();ctx.arc(cx,cy,rBase,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle=accent;ctx.beginPath();
+      ctx.arc(cx+Math.cos(phase)*rBase,cy+Math.sin(phase)*rBase,Math.max(10,w/70)*scale,0,Math.PI*2);ctx.fill();
+    } else if(preset==='wave'){
+      ctx.strokeStyle='#22d3ee';ctx.lineWidth=Math.max(3,w/300);ctx.beginPath();
+      for(let x=0;x<=w;x+=24){const y=cy+Math.sin((x/w)*Math.PI*4+phase)*(h*.15*scale);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+      ctx.stroke();
+    } else if(preset==='pulse'){
+      const p=.75+.25*Math.sin(phase);
+      ctx.fillStyle=accent;ctx.beginPath();ctx.arc(cx,cy,rBase*.45*p,0,Math.PI*2);ctx.fill();
+    } else if(compiledSandbox){
+      try{compiledSandbox(ctx,w,h,cx,cy,phase,scale,accent);}
+      catch(err){compiledSandbox=null;toast(`Sandbox dihentikan: ${err.message}`,true);}
+    }
+
+    ctx.fillStyle=mode==='greenscreen'?'#0b0f19':'#f8fafc';
+    ctx.font=`700 ${Math.max(20,Math.round(w/28))}px system-ui, sans-serif`;
+    ctx.textAlign='center';
+    ctx.fillText(title,cx,h-Math.max(28,h*.08));
+
+    if(playing)animId=requestAnimationFrame(drawFrame);
+  }
+
+  function togglePlay(){playing=!playing;document.getElementById('playBtn').textContent=playing?'Pause':'Play';if(playing)animId=requestAnimationFrame(drawFrame);else cancelAnimationFrame(animId);}
+  function toggleFullscreen(){const wrap=document.getElementById('canvasWrap');if(!document.fullscreenElement)wrap.requestFullscreen?.().catch(()=>toast('Fullscreen tidak didukung.',true));else document.exitFullscreen?.();}
+  function snapshotPNG(){const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=sanitizeFilename(`elkirom-${Date.now()}.png`);a.click();toast('Snapshot PNG diunduh.');}
+
+  function recordWebM(){
+    if(!canvas.captureStream||typeof MediaRecorder==='undefined'){toast('Browser tidak mendukung perekaman WebM.',true);return;}
+    const mime=['video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+    if(!mime){toast('Codec WebM tidak tersedia.',true);return;}
+    const btn=document.getElementById('recBtn');btn.disabled=true;
+    const rec=new MediaRecorder(canvas.captureStream(30),{mimeType:mime});
+    const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    rec.onstop=()=>{
+      const blob=new Blob(chunks,{type:'video/webm'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');a.href=url;a.download=sanitizeFilename(`elkirom-${Date.now()}.webm`);a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1200);
+      btn.disabled=false;toast('Video WebM selesai direkam.');
+    };
+    rec.start();
+    const secs=Math.min(30,Math.max(1,Number(document.getElementById('loopSeconds').value)||4));
+    toast(`Merekam ${secs} detik...`);
+    setTimeout(()=>rec.stop(),secs*1000);
+  }
+
+  async function callGeminiJSON(prompt){
+    const cfg=loadGeminiConfig();
+    if(!cfg.key)throw new Error('Gemini API Key kosong');
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`,{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})
+    });
+    if(!res.ok)throw new Error(`HTTP ${res.status}`);
+    const data=await res.json();
+    const raw=data?.candidates?.[0]?.content?.parts?.[0]?.text||'{}';
+    return JSON.parse(raw.replace(/```json|```/gi,'').trim());
+  }
+
+  async function generateMotionCodeWithGemini(){
+    const brief=document.getElementById('motionPrompt').value.trim()||document.getElementById('motionTitle').value.trim();
+    if(!brief){toast('Isi brief animasi terlebih dahulu.',true);return;}
+    const btn=document.getElementById('genCodeBtn');btn.disabled=true;btn.textContent='Generating...';
+    try{
+      const parsed=await callGeminiJSON(`Return JSON only {"js":"..."}. Write HTML5 Canvas 2D seamless loop JS using variables ctx,w,h,cx,cy,phase,scale,accent for: ${brief}`);
+      if(!parsed.js)throw new Error('Respons kosong');
+      document.getElementById('sandboxCode').value=parsed.js;
+      applySandboxCode();toast('Kode animasi dibuat oleh Gemini.');
+    }catch(err){toast(`Gemini gagal (${err.message}). Anda bisa edit manual di sandbox.`,true);}
+    finally{btn.disabled=false;btn.textContent='Generate JS (Gemini)';}
+  }
+
+  function applyPreset(preset,aspect,bg,title){
+    document.getElementById('motionPreset').value=preset;
+    document.getElementById('motionAspect').value=aspect;
+    document.getElementById('motionBg').value=bg;
+    document.getElementById('motionTitle').value=title;
+    resizeCanvas();switchTab('motion');toast('Preset diterapkan.');
+  }
+
+  function sendMotionToMetadata(){
+    const[ratio,size]=document.getElementById('motionAspect').value.split('|');
+    const title=document.getElementById('motionTitle').value.trim()||'motion-clip';
+    document.getElementById('filename').value=sanitizeFilename(`${title.toLowerCase().replace(/\s+/g,'-')}-${ratio.replace(':', 'x')}-${size.includes('3840')?'4k':'hd'}.webm`);
+    document.getElementById('brief').value=title;
+    updateFilenameHints();switchTab('metadata');
+  }
+
+  function applyBriefPreset(){const val=document.getElementById('briefPreset').value;if(val)document.getElementById('brief').value=val;}
+  function syncAdobeCategory(){document.getElementById('category').value=document.getElementById('adobeCategorySelect').value;}
+
+  function detectHints(filename){
+    const f=filename.toLowerCase();
+    const ratio=f.includes('9x16')||f.includes('vertical')?'9:16':f.includes('1x1')||f.includes('square')?'1:1':'16:9';
+    const res=f.includes('4k')||f.includes('2160')?'4K':'HD';
+    return{ratio,res};
+  }
+  function updateFilenameHints(){const h=detectHints(document.getElementById('filename').value||'');document.getElementById('fileHint').textContent=`Deteksi: rasio ${h.ratio}, resolusi ${h.res}`;}
+
+  function heuristicGenerate(filename,brief,platform){
+    const hints=detectHints(filename);
+    const base=(brief||filename.replace(/\.[^.]+$/,'')).replace(/[_-]+/g,' ').trim();
+    const title=`${base||'Educational Motion'} ${hints.res} ${hints.ratio}`.slice(0,190);
+    const description=`Seamless loop ${base||'motion graphic'} background in ${hints.res} ${hints.ratio} format.`;
+    const kws=[...new Set([...base.toLowerCase().split(/\W+/).filter(w=>w.length>2),'motion','background','loop',hints.res.toLowerCase(),'education'])];
+    const cat=platform==='Adobe Stock'?document.getElementById('adobeCategorySelect').value:'16';
+    return{title,description,category:cat,keywords:kws.slice(0,25).join(', ')};
+  }
+
+  async function generateMetadata(mode){
+    const filename=document.getElementById('filename').value.trim();
+    const brief=document.getElementById('brief').value.trim();
+    const platform=document.getElementById('platform').value;
+    if(!filename&&!brief){toast('Isi nama file atau brief dulu.',true);return;}
+    const fallback=heuristicGenerate(filename,brief,platform);
+    if(mode==='heuristic'){fillMetaFields(fallback);toast('Metadata dibuat dengan rule lokal.');return;}
+    const btn=document.getElementById('gemBtn');btn.disabled=true;btn.textContent='Memproses...';
+    try{
+      const parsed=await callGeminiJSON(`Return JSON only {"title":"","description":"","category":"","keywords":[]}. Platform: ${platform}. Filename: ${filename}. Brief: ${brief}. Adobe category must be 1..21.`);
+      fillMetaFields({title:parsed.title||fallback.title,description:parsed.description||fallback.description,category:String(parsed.category||fallback.category),keywords:Array.isArray(parsed.keywords)?parsed.keywords.join(', '):(parsed.keywords||fallback.keywords)});
+      toast('Metadata dibuat oleh Gemini.');
+    }catch(err){fillMetaFields(fallback);toast(`Gemini gagal (${err.message}) — fallback lokal dipakai.`,true);}
+    finally{btn.disabled=false;btn.textContent='Gemini AI';}
+  }
+
+  function fillMetaFields(d){
+    document.getElementById('title').value=d.title;
+    document.getElementById('description').value=d.description;
+    document.getElementById('category').value=d.category;
+    if(/^([1-9]|1\d|2[01])$/.test(d.category)){document.getElementById('adobeCategorySelect').value=d.category;}
+    document.getElementById('keywords').value=d.keywords;
+    validateLimits();
+  }
+
+  function validateLimits(){
+    const platform=document.getElementById('platform').value;
+    const maxTitle=platform==='Adobe Stock'?200:180;
+    const title=document.getElementById('title').value;
+    const kws=document.getElementById('keywords').value.split(',').map(s=>s.trim()).filter(Boolean);
+    document.getElementById('titleCount').textContent=`(${title.length}/${maxTitle})`;
+    document.getElementById('kwCount').textContent=`(${kws.length} tags)`;
+  }
+
+  function saveMetadataRow(e){
+    e.preventDefault();
+    const id=document.getElementById('editId').value||String(Date.now());
+    const row={id,filename:sanitizeFilename(document.getElementById('filename').value.trim()),platform:document.getElementById('platform').value,title:document.getElementById('title').value.trim(),category:document.getElementById('category').value.trim(),description:document.getElementById('description').value.trim(),keywords:document.getElementById('keywords').value.split(',').map(s=>s.trim()).filter(Boolean).join(', ')};
+    const idx=rows.findIndex(r=>r.id===id);
+    if(idx>=0)rows[idx]=row;else rows.unshift(row);
+    saveRows();resetMetaForm();toast('Baris metadata disimpan.');
+  }
+
+  function editRow(id){
+    const r=rows.find(x=>x.id===id);if(!r)return;
+    document.getElementById('editId').value=r.id;
+    document.getElementById('filename').value=r.filename;
+    document.getElementById('platform').value=r.platform;
+    document.getElementById('title').value=r.title;
+    document.getElementById('description').value=r.description||'';
+    document.getElementById('keywords').value=r.keywords;
+    fillMetaFields({title:r.title,description:r.description||'',category:r.category,keywords:r.keywords});
+  }
+
+  function deleteRow(id){rows=rows.filter(r=>r.id!==id);saveRows();toast('Baris dihapus.');}
+  function clearAllRows(){rows=[];saveRows();toast('Semua baris dihapus.');}
+
+  function resetMetaForm(){
+    document.getElementById('metaForm').reset();
+    document.getElementById('editId').value='';
+    document.getElementById('category').value='8';
+    document.getElementById('adobeCategorySelect').value='8';
+    validateLimits();
+  }
+
+  function sortBy(field){if(sortField===field)sortAsc=!sortAsc;else{sortField=field;sortAsc=true;}renderTable();}
+
+  function renderTable(){
+    const q=(document.getElementById('searchTable').value||'').toLowerCase();
+    const pf=document.getElementById('filterPlatform').value;
+    const list=rows.filter(r=>(!pf||r.platform===pf)&&(!q||`${r.filename} ${r.title} ${r.keywords}`.toLowerCase().includes(q))).sort((a,b)=>String(a[sortField]||'').localeCompare(String(b[sortField]||''))*(sortAsc?1:-1));
+    const body=document.getElementById('metaBody');
+    if(!list.length){body.innerHTML='<tr><td colspan="6" style="color:#94a3b8;">Belum ada data.</td></tr>';return;}
+    body.innerHTML=list.map(r=>`
+      <tr>
+        <td>${esc(r.filename)}</td>
+        <td>${esc(r.platform)}</td>
+        <td>${esc(r.title)}</td>
+        <td>${esc(r.category)}</td>
+        <td>${esc(r.keywords)}</td>
+        <td>
+          <button class="btn" onclick="editRow('${r.id}')">Edit</button>
+          <button class="btn btn-danger" onclick="deleteRow('${r.id}')">Hapus</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function csvCell(v){return `"${String(v??'').replace(/"/g,'""')}"`;}
+
+  function exportCSV(){
+    if(!rows.length){toast('Tidak ada baris untuk di-export.',true);return;}
+    const platform=document.getElementById('platform').value;
+    let headers,lines;
+    if(platform==='Adobe Stock'){
+      headers=['Filename','Title','Keywords','Category'];
+      lines=rows.map(r=>[r.filename,r.title,r.keywords,r.category]);
+    }else if(platform==='Shutterstock'){
+      headers=['Filename','Description','Keywords','Categories'];
+      lines=rows.map(r=>[r.filename,r.description||r.title,r.keywords,r.category]);
+    }else{
+      headers=['Filename','Platform','Title','Description','Category','Keywords'];
+      lines=rows.map(r=>[r.filename,r.platform,r.title,r.description||'',r.category,r.keywords]);
+    }
+    const csv='\uFEFF'+[headers.map(csvCell).join(','),...lines.map(l=>l.map(csvCell).join(','))].join('\r\n');
+    downloadBlob(csv,'text/csv;charset=utf-8;',`elkirom-${sanitizeFilename(platform)}-v${APP_VERSION}.csv`);
+    toast('CSV berhasil diunduh.');
+  }
+
+  function exportJSON(){
+    if(!rows.length){toast('Tidak ada data JSON.',true);return;}
+    downloadBlob(JSON.stringify({version:APP_VERSION,rows},null,2),'application/json',`elkirom-metadata-v${APP_VERSION}.json`);
+    toast('JSON berhasil diunduh.');
+  }
+
+  function importJSON(file){
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const parsed=JSON.parse(reader.result);
+        const arr=Array.isArray(parsed)?parsed:parsed.rows;
+        if(!Array.isArray(arr))throw new Error('Format JSON tidak valid');
+        rows=arr.map((r,i)=>({...r,id:r.id||`${Date.now()}-${i}`}));
+        saveRows();toast('Import JSON berhasil.');
+      }catch(err){toast(err.message,true);}
+    };
+    reader.readAsText(file);
+  }
+
+  function importCSV(file){
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const lines=String(reader.result).split(/\r?\n/).filter(Boolean);
+      if(lines.length<2){toast('CSV kosong.',true);return;}
+      const imported=lines.slice(1).map((line,i)=>{
+        const cols=line.match(/("([^"]|"")*"|[^,]*)/g)?.filter((_,idx,arr)=>idx<arr.length-1||!line.endsWith(','))||[];
+        const clean=cols.map(c=>c.replace(/^"|"$/g,'').replace(/""/g,'"').trim());
+        return{
+          id:`${Date.now()}-${i}`,
+          filename:sanitizeFilename(clean[0]||`asset-${i}.mp4`),
+          platform:'Adobe Stock',
+          title:clean[1]||'Imported Asset',
+          keywords:clean[2]||'',
+          category:clean[3]||'8',
+          description:clean[1]||''
+        };
+      });
+      rows=[...imported,...rows];saveRows();toast(`Import ${imported.length} baris CSV.`);
+    };
+    reader.readAsText(file);
+  }
+
+  function sanitizeFilename(name){return String(name||'file').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'-');}
+  function downloadBlob(content,type,filename){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+  function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function toast(msg,isError=false){const el=document.getElementById('toast');el.textContent=msg;el.classList.toggle('error',isError);el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2800);}
+
+  const gemCfg=loadGeminiConfig();
+  document.getElementById('geminiKey').value=gemCfg.key;
+  document.getElementById('geminiModel').value=gemCfg.model;
+  validateLimits();
+  renderTable();
+  animId=requestAnimationFrame(drawFrame);
+
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+</script>
 </body>
 </html>
