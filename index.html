@@ -4,7 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0b0f19" />
-<link rel="manifest" href="manifest.json" />
 <title>El-Kirom Studio Motion — Motion Engine &amp; Metadata (Gemini)</title>
 <style>
   :root{
@@ -61,7 +60,10 @@
   <div class="nav-inner">
     <div class="brand">
       <div class="brand-logo">EK</div>
-      <div>El-Kirom <span class="accent">Studio Motion</span> <span class="tag">v1.3 • studio-motion.html</span></div>
+      <div>
+        <a href="./index.html" style="color:var(--cyan);text-decoration:none;font-size:.78rem;">← El-Kirom</a><br>
+        El-Kirom <span class="accent">Studio Motion</span> <span class="tag">v1.3 • studio-motion.html</span>
+      </div>
     </div>
     <nav class="nav-tabs" aria-label="Navigasi Utama">
       <button class="tab-btn active" data-tab="motion" onclick="switchTab('motion')">Motion Engine</button>
@@ -76,7 +78,6 @@
 </header>
 
 <main>
-  <!-- TAB 1: MOTION ENGINE -->
   <section id="tab-motion" class="tab-panel active">
     <div class="card">
       <h2 style="margin-top:0;">Motion Engine 60fps (Seamless Loop + Sandbox)</h2>
@@ -160,7 +161,6 @@ for (let i = 0; i < 3; i++) {
     </div>
   </section>
 
-  <!-- TAB 2: METADATA -->
   <section id="tab-metadata" class="tab-panel">
     <div class="card">
       <h2 style="margin-top:0;">Metadata Microstock (Gemini + Fallback Lokal)</h2>
@@ -289,7 +289,6 @@ for (let i = 0; i < 3; i++) {
     </div>
   </section>
 
-  <!-- TAB 3: PRESET -->
   <section id="tab-presets" class="tab-panel">
     <div class="card">
       <h2 style="margin-top:0;">Preset Cepat</h2>
@@ -301,7 +300,6 @@ for (let i = 0; i < 3; i++) {
     </div>
   </section>
 
-  <!-- TAB 4: API GEMINI -->
   <section id="tab-api" class="tab-panel">
     <div class="card">
       <h2 style="margin-top:0;">Konfigurasi Gemini API</h2>
@@ -317,18 +315,17 @@ for (let i = 0; i < 3; i++) {
     </div>
   </section>
 
-  <!-- TAB 5: BANTUAN -->
   <section id="tab-help" class="tab-panel">
     <div class="card">
       <h2 style="margin-top:0;">Bantuan &amp; Batasan Teknis</h2>
       <ul>
-        <li><strong>PWA:</strong> Jalankan lewat <code>http://localhost</code> atau HTTPS agar <code>sw.js</code> (network-first) aktif.</li>
+        <li><a href="./index.html" style="color:var(--cyan);">Kembali ke El-Kirom Motion Studio</a></li>
+        <li><strong>PWA:</strong> dikontrol oleh <code>sw.js</code> utama repo El-Kirom.</li>
         <li><strong>Belum didukung di browser ringan:</strong> Export MP4/MOV ProRes native, batch render 4K otomatis, AI Vision untuk analisis frame video, dan vectorizer raster-ke-SVG.</li>
       </ul>
     </div>
   </section>
 
-  <!-- TAB 6: PENGATURAN -->
   <section id="tab-settings" class="tab-panel">
     <div class="card">
       <h2 style="margin-top:0;">Pengaturan Penyimpanan</h2>
@@ -672,10 +669,6 @@ for (let i = 0; i < 3; i++) {
   validateLimits();
   renderTable();
   animId=requestAnimationFrame(drawFrame);
-
-  if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-  }
 </script>
 </body>
 </html>
